@@ -5,6 +5,8 @@ const express = require("express");
 const cors = require("cors");
 
 const connectDB = require("./config/db");
+const authRoutes = require("./routes/authRoutes");
+const employeeRoutes = require("./routes/employeeRoutes");
 
 const app = express();
 
@@ -19,6 +21,12 @@ app.get("/", (req, res) => {
         message: "HRMS Backend Server is running!"
     });
 });
+
+// Authentication routes
+app.use("/api/auth", authRoutes);
+
+// Employee Management routes
+app.use("/api/employees", employeeRoutes);
 
 // Start server
 const PORT = process.env.PORT || 5000;
