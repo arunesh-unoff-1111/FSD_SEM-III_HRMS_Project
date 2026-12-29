@@ -182,9 +182,9 @@ The application will use the following MongoDB collections:
 - [x] Project folder creation
 - [x] Development environment setup
 - [x] Project documentation started
-- [ ] Backend configuration
-- [ ] MongoDB connection
-- [ ] Authentication and authorization
+- [x] Backend configuration
+- [x] MongoDB connection
+- [x] Authentication and authorization
 - [ ] Employee management
 - [ ] Department management
 - [ ] Attendance management
