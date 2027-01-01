@@ -1,4 +1,3 @@
-
 const mongoose = require("mongoose");
 
 const employeeSchema = new mongoose.Schema(
@@ -12,9 +11,11 @@ const employeeSchema = new mongoose.Schema(
 
         employeeId: {
             type: String,
-            required: true,
+            required: [true, "Employee ID is required."],
             unique: true,
-            trim: true
+            trim: true,
+            uppercase: true,
+            maxlength: 30
         },
 
         department: {
@@ -25,19 +26,21 @@ const employeeSchema = new mongoose.Schema(
 
         designation: {
             type: String,
-            required: true,
-            trim: true
+            required: [true, "Designation is required."],
+            trim: true,
+            maxlength: 120
         },
 
         phone: {
             type: String,
-            required: true,
-            trim: true
+            required: [true, "Phone number is required."],
+            trim: true,
+            maxlength: 25
         },
 
         dateOfJoining: {
             type: Date,
-            required: true
+            required: [true, "Date of joining is required."]
         },
 
         employmentStatus: {
@@ -49,13 +52,34 @@ const employeeSchema = new mongoose.Schema(
         address: {
             type: String,
             trim: true,
+            default: "",
+            maxlength: 400
+        },
+
+        profileImage: {
+            type: String,
+            trim: true,
             default: ""
+        },
+
+        baseSalary: {
+            type: Number,
+            default: 0,
+            min: 0
+        },
+
+        leaveBalance: {
+            casual: { type: Number, default: 12, min: 0 },
+            sick: { type: Number, default: 10, min: 0 },
+            earned: { type: Number, default: 15, min: 0 }
         }
     },
     {
         timestamps: true
     }
 );
+
+employeeSchema.index({ department: 1, employmentStatus: 1 });
 
 const Employee = mongoose.models.Employee || mongoose.model("Employee", employeeSchema);
 

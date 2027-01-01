@@ -1,26 +1,28 @@
-
 const mongoose = require("mongoose");
 
 const userSchema = new mongoose.Schema(
     {
         name: {
             type: String,
-            required: true,
-            trim: true
+            required: [true, "Name is required."],
+            trim: true,
+            maxlength: 120
         },
 
         email: {
             type: String,
-            required: true,
+            required: [true, "Email is required."],
             unique: true,
             lowercase: true,
-            trim: true
+            trim: true,
+            maxlength: 254
         },
 
         password: {
             type: String,
-            required: true,
-            minlength: 6
+            required: [true, "Password is required."],
+            minlength: 6,
+            select: false
         },
 
         role: {
@@ -32,6 +34,23 @@ const userSchema = new mongoose.Schema(
         isActive: {
             type: Boolean,
             default: true
+        },
+
+        passwordChangedAt: {
+            type: Date,
+            default: null
+        },
+
+        resetPasswordToken: {
+            type: String,
+            select: false,
+            default: null
+        },
+
+        resetPasswordExpires: {
+            type: Date,
+            select: false,
+            default: null
         }
     },
     {

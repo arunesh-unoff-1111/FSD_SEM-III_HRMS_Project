@@ -1,0 +1,21 @@
+{
+  "name": "hrms-project",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Human Resource Management System (HRMS) — Full-Stack MERN Application (JavaScript)",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "npm run build:frontend && node backend/server.js",
+    "dev:backend": "npm --workspace=backend run dev",
+    "dev:frontend": "npm --workspace=frontend run dev",
+    "start": "node backend/server.js",
+    "build": "npm run build:backend && npm run build:frontend",
+    "build:backend": "node --check backend/server.js && node --check backend/config/db.js && node --check backend/utils/jwt.js && node --check backend/utils/validators.js && node --check backend/utils/notificationHelper.js && node --check backend/utils/departmentScope.js && node --check backend/middleware/authMiddleware.js && node --check backend/middleware/errorMiddleware.js && node --check backend/models/user.js && node --check backend/models/employee.js && node --check backend/models/department.js && node --check backend/models/attendance.js && node --check backend/models/leave.js && node --check backend/models/payroll.js && node --check backend/models/notification.js && node --check backend/controllers/authController.js && node --check backend/controllers/employeeController.js && node --check backend/controllers/departmentController.js && node --check backend/controllers/attendanceController.js && node --check backend/controllers/leaveController.js && node --check backend/controllers/payrollController.js && node --check backend/controllers/notificationController.js && node --check backend/controllers/dashboardController.js && node --check backend/routes/authRoutes.js && node --check backend/routes/employeeRoutes.js && node --check backend/routes/departmentRoutes.js && node --check backend/routes/attendanceRoutes.js && node --check backend/routes/leaveRoutes.js && node --check backend/routes/payrollRoutes.js && node --check backend/routes/notificationRoutes.js && node --check backend/routes/dashboardRoutes.js && node --check backend/scripts/seed.js",
+    "build:frontend": "npm --workspace=frontend run build",
+    "lint": "npm run build:backend && npm run build:frontend",
+    "seed": "node backend/scripts/seed.js"
+  }
+}

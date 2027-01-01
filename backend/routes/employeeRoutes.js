@@ -1,10 +1,9 @@
-
 const express = require("express");
-
 const router = express.Router();
 
 const {
     createEmployee,
+    getMyEmployeeProfile,
     getEmployees,
     getEmployeeById,
     updateEmployee,
@@ -13,40 +12,14 @@ const {
 
 const { protect, authorizeRoles } = require("../middleware/authMiddleware");
 
-// Only Admin and HR can manage employees
-router.post(
-    "/",
-    protect,
-    authorizeRoles("admin"),
-    createEmployee
-);
+// Own profile route (must come before /:id)
+router.get("/me", protect, getMyEmployeeProfile);
 
-router.get(
-    "/",
-    protect,
-    authorizeRoles("admin", "manager"),
-    getEmployees
-);
-
-router.get(
-    "/:id",
-    protect,
-    authorizeRoles("admin", "manager"),
-    getEmployeeById
-);
-
-router.put(
-    "/:id",
-    protect,
-    authorizeRoles("admin"),
-    updateEmployee
-);
-
-router.delete(
-    "/:id",
-    protect,
-    authorizeRoles("admin"),
-    deleteEmployee
-);
+// Employee management routes
+router.post("/", protect, authorizeRoles("admin"), createEmployee);
+router.get("/", protect, authorizeRoles("admin", "manager"), getEmployees);
+router.get("/:id", protect, authorizeRoles("admin", "manager", "employee"), getEmployeeById);
+router.put("/:id", protect, authorizeRoles("admin"), updateEmployee);
+router.delete("/:id", protect, authorizeRoles("admin"), deleteEmployee);
 
 module.exports = router;
