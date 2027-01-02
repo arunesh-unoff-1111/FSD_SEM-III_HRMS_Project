@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Eye, EyeOff } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
 import { getErrorMessage } from "../../utils/formatters.js";
-import authOfficeImg from "../../assets/auth_office.jpg";
+import { AuthShowcase } from "../../components/AuthShowcase.jsx";
 
 export const RegisterPage = () => {
   const { register } = useAuth();
@@ -16,6 +16,7 @@ export const RegisterPage = () => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -39,132 +40,136 @@ export const RegisterPage = () => {
   };
 
   return (
-    <div className="grid min-h-screen bg-white lg:grid-cols-2">
-      <div className="flex flex-col justify-between px-6 py-8 sm:px-12 lg:px-16">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 font-display text-sm font-bold text-white">
+    <div className="ns-ambient-bg relative grid min-h-screen overflow-hidden text-slate-100 lg:grid-cols-[minmax(400px,46%)_1fr]">
+      <div
+        aria-hidden="true"
+        className="ns-dot-grid pointer-events-none fixed bottom-4 left-4 h-24 w-24 opacity-40"
+      />
+
+      {/* Left Form Panel */}
+      <div className="relative z-10 flex flex-col justify-between px-6 py-8 sm:px-12 lg:px-12 xl:px-16">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-400/35 bg-[#0e1938] font-display text-sm font-extrabold text-white shadow-[0_6px_22px_rgba(37,99,235,0.3)]">
             NH
           </div>
-          <span className="font-display text-lg font-bold tracking-tight text-slate-900">
+          <span className="font-display text-lg font-bold tracking-tight text-white">
             Northstar HR
           </span>
         </div>
 
         <div className="mx-auto my-10 w-full max-w-md">
-          <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
-            Create an employee account
-          </h1>
-          <p className="mt-1.5 text-sm text-slate-500">
-            Public sign-up creates an Employee role account. HR can link your profile and department.
-          </p>
+          <div className="text-center lg:text-left">
+            <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-[36px] [text-wrap:balance]">
+              Create Your Account
+            </h1>
+            <p className="mt-2 text-sm text-slate-300/85">
+              Join Northstar HR and start managing your team smarter. Public sign-up creates an Employee account.
+            </p>
+          </div>
 
           {error && (
-            <div className="mt-5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+            <div className="mt-5 rounded-xl border border-rose-400/30 bg-rose-500/12 px-3.5 py-2.5 text-sm text-rose-200">
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">Full name</label>
+          <form onSubmit={handleSubmit} className="mt-7 space-y-4">
+            <div className="relative">
+              <User className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Rahul Sharma"
-                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-600 focus:outline-none"
+                placeholder="Full Name"
+                aria-label="Full Name"
+                className="ns-input pl-10 py-3"
               />
             </div>
 
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">Email address</label>
+            <div className="relative">
+              <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="rahul@company.com"
-                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-600 focus:outline-none"
+                placeholder="Work Email"
+                aria-label="Work Email"
+                className="ns-input pl-10 py-3"
               />
             </div>
 
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">Password</label>
-              <div className="relative">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  required
-                  minLength={6}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="At least 6 characters"
-                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 pr-10 text-sm focus:border-blue-600 focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600"
-                  aria-label="Toggle password visibility"
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
+            <div className="relative">
+              <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type={showPassword ? "text" : "password"}
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password"
+                aria-label="Password"
+                className="ns-input pl-10 pr-10 py-3"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                className="absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400 hover:text-white"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
             </div>
 
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                Confirm password
-              </label>
+            <div className="relative">
+              <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
-                type="password"
+                type={showConfirmPassword ? "text" : "password"}
                 required
                 minLength={6}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Re-enter password"
-                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-600 focus:outline-none"
+                placeholder="Confirm Password"
+                aria-label="Confirm Password"
+                className="ns-input pl-10 pr-10 py-3"
               />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword((v) => !v)}
+                className="absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400 hover:text-white"
+                aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+              >
+                {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 disabled:opacity-60"
+              className="ns-btn-primary mt-2 w-full rounded-full py-3"
             >
-              {submitting ? "Creating account..." : "Create Account"}
+              <span>{submitting ? "Creating account..." : "Create Account"}</span>
+              {!submitting && <ArrowRight className="h-4 w-4" />}
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-slate-600">
+          <p className="mt-6 text-center text-sm text-slate-400">
             Already have an account?{" "}
-            <Link to="/login" className="font-semibold text-blue-700 hover:underline">
+            <Link to="/login" className="font-semibold text-sky-400 hover:text-sky-300 hover:underline">
               Sign in
             </Link>
           </p>
         </div>
 
-        <p className="text-xs text-slate-400">
+        <p className="text-center text-xs text-slate-500 lg:text-left">
           Northstar HR · Human Resource Management System
         </p>
       </div>
 
-      <div className="relative hidden overflow-hidden bg-slate-900 lg:block">
-        <img
-          src={authOfficeImg}
-          alt="Modern corporate office workspace"
-          className="h-full w-full object-cover"
-          referrerPolicy="no-referrer"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/45 to-slate-900/20" />
-        <div className="absolute inset-x-10 bottom-10 max-w-lg text-white">
-          <p className="text-xs font-medium tracking-wide text-blue-200">
-            Employee self-service
-          </p>
-          <h2 className="mt-2 font-display text-3xl font-bold leading-tight tracking-tight [text-wrap:balance]">
-            Track attendance, apply for leave, and access salary slips anytime.
-          </h2>
-        </div>
+      {/* Right Showcase Panel */}
+      <div className="relative border-t border-white/[0.06] lg:border-t-0 lg:border-l">
+        <AuthShowcase />
       </div>
     </div>
   );

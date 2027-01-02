@@ -5,19 +5,30 @@
   --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-navy-950: #0b1220;
-  --color-navy-900: #0f172a;
-  --color-navy-800: #1e293b;
+  --color-navy-950: #060b1c;
+  --color-navy-900: #0b132b;
+  --color-navy-800: #111c3d;
+  --color-navy-700: #18254d;
+  --color-brand-500: #3b82f6;
   --color-brand-600: #2563eb;
-  --color-brand-700: #1d4ed8;
+  --color-violet-500: #7c3aed;
+  --color-teal-400: #2dd4bf;
+  --color-teal-500: #14b8a6;
   --color-teal-600: #0d9488;
-  --color-teal-700: #0f766e;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    color-scheme: dark;
+    background-color: #060b1c;
+  }
+
+  body {
+    background-color: #060b1c;
+    color: #f1f5f9;
+    overflow-x: hidden;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -27,15 +38,87 @@
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+
+  option {
+    background-color: #0d152e;
+    color: #f1f5f9;
+  }
+}
+
+/* Signature Northstar HR midnight navy ambient backdrop */
+.ns-ambient-bg {
+  background-color: #060b1c;
+  background-image:
+    radial-gradient(ellipse 60% 50% at 15% 15%, rgba(37, 99, 235, 0.22), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 88% 10%, rgba(124, 58, 237, 0.16), transparent 60%),
+    radial-gradient(ellipse 55% 45% at 75% 92%, rgba(29, 78, 216, 0.18), transparent 65%),
+    radial-gradient(ellipse 40% 35% at 12% 85%, rgba(20, 184, 166, 0.08), transparent 60%);
+}
+
+/* Subtle decorative dot-grid corner accents */
+.ns-dot-grid {
+  background-image: radial-gradient(rgba(96, 165, 250, 0.28) 1.25px, transparent 1.25px);
+  background-size: 16px 16px;
+}
+
+/* Glassmorphism surfaces */
+@layer components {
+  .ns-glass-panel {
+    @apply rounded-2xl border border-white/[0.08] bg-[#0d1633]/72 shadow-[0_12px_40px_rgba(2,6,23,0.45)] backdrop-blur-xl;
+  }
+
+  .ns-glass-subcard {
+    @apply rounded-xl border border-white/[0.07] bg-[#142042]/70 transition-colors duration-200;
+  }
+
+  .ns-glass-sidebar {
+    @apply rounded-2xl border border-white/[0.09] bg-[#0d1633]/76 shadow-[0_16px_48px_rgba(2,6,23,0.5)] backdrop-blur-2xl;
+  }
+
+  .ns-input {
+    @apply w-full rounded-xl border border-white/[0.11] bg-[#0a1229]/80 px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-400/80 transition-all duration-150 focus:border-blue-400/80 focus:bg-[#0c1633] focus:outline-none focus:ring-2 focus:ring-blue-500/25 disabled:cursor-not-allowed disabled:opacity-55;
+  }
+
+  .ns-select {
+    @apply rounded-xl border border-white/[0.11] bg-[#0a1229]/80 px-3.5 py-2.5 text-sm text-slate-100 transition-all duration-150 focus:border-blue-400/80 focus:bg-[#0c1633] focus:outline-none focus:ring-2 focus:ring-blue-500/25 disabled:cursor-not-allowed disabled:opacity-55;
+  }
+
+  .ns-label {
+    @apply mb-1.5 block text-xs font-medium text-slate-300;
+  }
+
+  .ns-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-500 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(59,130,246,0.28)] transition-all duration-150 hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-55 whitespace-nowrap shrink-0;
+  }
+
+  .ns-btn-teal {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-teal-400 to-sky-400 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-[0_8px_24px_rgba(45,212,191,0.24)] transition-all duration-150 hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-55 whitespace-nowrap shrink-0;
+  }
+
+  .ns-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-white/[0.12] bg-white/[0.05] px-4 py-2.5 text-sm font-medium text-slate-100 transition-colors duration-150 hover:bg-white/[0.1] hover:border-white/[0.18] disabled:cursor-not-allowed disabled:opacity-55 whitespace-nowrap shrink-0;
+  }
+
+  .ns-btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-rose-400/25 bg-rose-500/15 px-4 py-2.5 text-sm font-medium text-rose-200 transition-colors duration-150 hover:bg-rose-500/25 disabled:cursor-not-allowed disabled:opacity-55 whitespace-nowrap shrink-0;
+  }
+
+  .ns-table-head {
+    @apply border-b border-white/[0.08] bg-white/[0.025] text-xs font-medium text-slate-400;
+  }
+
+  .ns-table-row {
+    @apply transition-colors duration-150 hover:bg-white/[0.04];
+  }
 }
 
 /* Smooth focus rings for accessibility */
 :focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid #60a5fa;
   outline-offset: 2px;
 }
 
-/* Subtle custom scrollbars for data tables and sidebar */
+/* Subtle custom scrollbars for dark data tables and sidebar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -46,16 +129,20 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.45);
+  background: rgba(148, 163, 184, 0.25);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.65);
+  background: rgba(148, 163, 184, 0.45);
 }
 
 /* Clean print formatting for salary slips */
 @media print {
+  html, body {
+    color-scheme: light !important;
+    background: #ffffff !important;
+  }
   body * {
     visibility: hidden;
   }
@@ -69,6 +156,7 @@
     top: 0;
     width: 100%;
     background: #ffffff !important;
+    color: #0f172a !important;
     border: none !important;
     box-shadow: none !important;
     padding: 24px !important;

@@ -9,7 +9,11 @@ import {
   Clock,
   ArrowRight,
   LogIn,
-  LogOut
+  LogOut,
+  Mail,
+  Phone,
+  Briefcase,
+  UserX
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -35,18 +39,23 @@ import {
   getErrorMessage
 } from "../../utils/formatters.js";
 import {
+  DARK_TOOLTIP_STYLE,
   EmptyState,
   ErrorNotice,
+  GlassPanel,
+  MetricTile,
   PageHeader,
+  SectionTitle,
   StatCard,
   StatusLabel,
-  TableSkeleton
+  TableSkeleton,
+  UserAvatar
 } from "../../components/UIPrimitives.jsx";
 
 const LEAVE_COLORS = {
-  approved: "#16a34a",
-  pending: "#d97706",
-  rejected: "#dc2626"
+  approved: "#2dd4bf",
+  pending: "#fbbf24",
+  rejected: "#fb7185"
 };
 
 export const DashboardPage = () => {
@@ -99,10 +108,10 @@ export const DashboardPage = () => {
   if (loading) {
     return (
       <div className="space-y-6">
-        <div className="h-8 w-56 animate-pulse rounded bg-slate-200" />
+        <div className="h-8 w-56 animate-pulse rounded-lg bg-white/[0.07]" />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-28 animate-pulse rounded-xl border border-slate-200 bg-white" />
+            <div key={i} className="ns-glass-panel h-28 animate-pulse" />
           ))}
         </div>
         <TableSkeleton rows={5} columns={4} />
@@ -128,10 +137,7 @@ export const DashboardPage = () => {
           title={`Welcome back, ${user.name}`}
           subtitle="Live organization overview across workforce, attendance, leave requests, and payroll."
           actions={
-            <Link
-              to="/employees"
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-800 whitespace-nowrap shrink-0"
-            >
+            <Link to="/employees" className="ns-btn-teal">
               <span>Manage Employees</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
@@ -144,169 +150,220 @@ export const DashboardPage = () => {
             value={stats.totalEmployees}
             subtext={`${stats.activeEmployees} active · ${stats.inactiveEmployees} inactive`}
             icon={Users}
-            accent="navy"
-          />
-          <StatCard
-            label="Departments"
-            value={stats.totalDepartments}
-            subtext={`${stats.onLeaveEmployees} employees on leave`}
-            icon={Building2}
             accent="blue"
           />
           <StatCard
             label="Present Today"
             value={stats.todayPresent}
-            subtext={`${stats.todayAbsent} not yet checked in · ${stats.todaySummary.late} late`}
+            subtext={`${stats.todaySummary?.late ?? 0} late arrivals`}
             icon={UserCheck}
             accent="teal"
           />
           <StatCard
+            label="Absent Today"
+            value={stats.todayAbsent}
+            subtext={`${stats.onLeaveEmployees} employees on leave`}
+            icon={UserX}
+            accent="red"
+          />
+          <StatCard
             label="Pending Leaves"
             value={stats.pendingLeaves}
-            subtext={`Monthly payroll: ${formatCurrency(stats.monthlyPayroll.totalNet)}`}
+            subtext={`Departments: ${stats.totalDepartments}`}
             icon={CalendarClock}
             accent="amber"
           />
         </div>
 
+        {/* Monthly Payroll Snapshot Strip */}
+        <GlassPanel className="p-5 sm:p-6">
+          <SectionTitle
+            title="Monthly Payroll Overview"
+            subtitle="Live current-month payroll totals from generated records"
+            actions={
+              <Link to="/payroll" className="ns-btn-secondary px-3.5 py-2 text-xs">
+                Open Payroll
+              </Link>
+            }
+          />
+          <div className="mt-5 grid gap-4 sm:grid-cols-3">
+            <MetricTile
+              icon={Wallet}
+              value={formatCurrency(stats.monthlyPayroll?.totalNet || 0)}
+              label="Total Net Payable"
+              accent="teal"
+            />
+            <MetricTile
+              icon={Building2}
+              value={stats.totalDepartments}
+              label="Active Departments"
+              accent="blue"
+            />
+            <MetricTile
+              icon={Users}
+              value={stats.activeEmployees}
+              label="Active Workforce"
+              accent="violet"
+            />
+          </div>
+        </GlassPanel>
+
         <div className="grid gap-6 lg:grid-cols-3">
           {/* 7-Day Attendance Trend */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-2">
-            <div className="mb-4 flex items-center justify-between">
-              <div>
-                <h2 className="font-display text-base font-semibold text-slate-900">
-                  Attendance Trend
-                </h2>
-                <p className="text-xs text-slate-500">Last 7 calendar days</p>
-              </div>
-              <Link to="/attendance" className="text-xs font-medium text-blue-700 hover:underline">
-                View log
-              </Link>
-            </div>
-            <div className="h-64 w-full">
+          <GlassPanel className="p-5 sm:p-6 lg:col-span-2">
+            <SectionTitle
+              title="Attendance Trend"
+              subtitle="Last 7 calendar days"
+              actions={
+                <Link to="/attendance" className="text-xs font-medium text-teal-300 hover:underline">
+                  View log
+                </Link>
+              }
+            />
+            <div className="mt-5 h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={charts.attendanceTrend}>
                   <defs>
-                    <linearGradient id="presentGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#0d9488" stopOpacity={0.25} />
-                      <stop offset="95%" stopColor="#0d9488" stopOpacity={0} />
+                    <linearGradient id="nsPresentGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#2dd4bf" stopOpacity={0.32} />
+                      <stop offset="95%" stopColor="#2dd4bf" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                  <XAxis dataKey="date" tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} />
-                  <Tooltip />
-                  <Area type="monotone" dataKey="present" name="Present" stroke="#0d9488" strokeWidth={2} fill="url(#presentGrad)" />
-                  <Area type="monotone" dataKey="late" name="Late" stroke="#d97706" strokeWidth={2} fill="none" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" vertical={false} />
+                  <XAxis dataKey="date" tick={{ fontSize: 12, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+                  <Tooltip {...DARK_TOOLTIP_STYLE} />
+                  <Area type="monotone" dataKey="present" name="Present" stroke="#2dd4bf" strokeWidth={2.5} fill="url(#nsPresentGrad)" />
+                  <Area type="monotone" dataKey="late" name="Late" stroke="#fbbf24" strokeWidth={2} fill="none" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
-          </div>
+          </GlassPanel>
 
           {/* Leave Status Pie */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <h2 className="font-display text-base font-semibold text-slate-900">Leave Breakdown</h2>
-            <p className="text-xs text-slate-500">All requests by status</p>
+          <GlassPanel className="p-5 sm:p-6">
+            <SectionTitle title="Leave Breakdown" subtitle="All requests by status" />
             {charts.leaveStats.length === 0 ? (
               <div className="flex h-64 items-center justify-center text-sm text-slate-400">
                 No leave requests recorded yet.
               </div>
             ) : (
-              <div className="h-64 w-full">
-                <ResponsiveContainer width="100%" height="100%">
+              <div className="mt-3 h-64 w-full">
+                <ResponsiveContainer width="100%" height="84%">
                   <PieChart>
                     <Pie
                       data={charts.leaveStats}
                       dataKey="value"
                       nameKey="name"
-                      innerRadius={52}
+                      innerRadius={54}
                       outerRadius={82}
-                      paddingAngle={3}
+                      paddingAngle={4}
+                      stroke="none"
                     >
                       {charts.leaveStats.map((entry) => (
                         <Cell key={entry.name} fill={LEAVE_COLORS[entry.name] || "#64748b"} />
                       ))}
                     </Pie>
-                    <Tooltip />
+                    <Tooltip {...DARK_TOOLTIP_STYLE} />
                   </PieChart>
                 </ResponsiveContainer>
-                <div className="-mt-6 flex flex-wrap justify-center gap-4 text-xs text-slate-600">
+                <div className="flex flex-wrap justify-center gap-4 text-xs text-slate-300">
                   {charts.leaveStats.map((entry) => (
-                    <span key={entry.name} className="capitalize tabular-nums">
+                    <span key={entry.name} className="inline-flex items-center gap-1.5 capitalize tabular-nums">
+                      <span
+                        className="h-2.5 w-2.5 rounded-full"
+                        style={{ backgroundColor: LEAVE_COLORS[entry.name] || "#64748b" }}
+                      />
                       {entry.name}: {entry.value}
                     </span>
                   ))}
                 </div>
               </div>
             )}
-          </div>
+          </GlassPanel>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-2">
           {/* Department Distribution */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <div>
-                <h2 className="font-display text-base font-semibold text-slate-900">
-                  Headcount by Department
-                </h2>
-                <p className="text-xs text-slate-500">Live assigned employees</p>
-              </div>
-              <Link to="/departments" className="text-xs font-medium text-blue-700 hover:underline">
-                Departments
-              </Link>
-            </div>
+          <GlassPanel className="p-5 sm:p-6">
+            <SectionTitle
+              title="Department Overview"
+              subtitle="Live assigned headcount"
+              actions={
+                <Link to="/departments" className="text-xs font-medium text-teal-300 hover:underline">
+                  Departments
+                </Link>
+              }
+            />
             {charts.departmentDistribution.length === 0 ? (
               <div className="flex h-56 items-center justify-center text-sm text-slate-400">
                 Add departments and employees to see distribution.
               </div>
             ) : (
-              <div className="h-56 w-full">
+              <div className="mt-5 h-56 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={charts.departmentDistribution}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                    <XAxis dataKey="name" tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} />
-                    <Tooltip />
-                    <Bar dataKey="count" name="Employees" fill="#1d4ed8" radius={[6, 6, 0, 0]} maxBarSize={44} />
+                    <defs>
+                      <linearGradient id="nsBarGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#60a5fa" />
+                        <stop offset="100%" stopColor="#7c3aed" />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" vertical={false} />
+                    <XAxis dataKey="name" tick={{ fontSize: 12, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+                    <Tooltip {...DARK_TOOLTIP_STYLE} />
+                    <Bar dataKey="count" name="Employees" fill="url(#nsBarGrad)" radius={[8, 8, 0, 0]} maxBarSize={42} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             )}
-          </div>
+          </GlassPanel>
 
           {/* Recent Leave Requests */}
-          <div className="rounded-xl border border-slate-200 bg-white">
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-              <h2 className="font-display text-base font-semibold text-slate-900">
-                Recent Leave Requests
-              </h2>
-              <Link to="/leaves" className="text-xs font-medium text-blue-700 hover:underline">
-                Review all
-              </Link>
+          <GlassPanel className="overflow-hidden">
+            <div className="border-b border-white/[0.07] px-5 py-4 sm:px-6">
+              <SectionTitle
+                title="Recent Leave Requests"
+                actions={
+                  <Link to="/leaves" className="text-xs font-medium text-teal-300 hover:underline">
+                    Review all
+                  </Link>
+                }
+              />
             </div>
             {recentLeaves.length === 0 ? (
-              <p className="px-5 py-10 text-center text-sm text-slate-500">
+              <p className="px-5 py-12 text-center text-sm text-slate-400">
                 No recent leave applications.
               </p>
             ) : (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-white/[0.06]">
                 {recentLeaves.map((leave) => (
-                  <div key={leave._id} className="flex items-center justify-between gap-3 px-5 py-3">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-slate-900">
-                        {leave.employee?.user?.name || "Employee"}
-                      </p>
-                      <p className="text-xs text-slate-500 capitalize">
-                        {leave.leaveType} · {leave.totalDays} day(s) · {formatDate(leave.startDate)}
-                      </p>
+                  <div
+                    key={leave._id}
+                    className="flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-white/[0.03] sm:px-6"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <UserAvatar
+                        src={leave.employee?.profileImage}
+                        name={leave.employee?.user?.name || "Employee"}
+                        size="sm"
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-white">
+                          {leave.employee?.user?.name || "Employee"}
+                        </p>
+                        <p className="text-xs capitalize text-slate-400 tabular-nums">
+                          {leave.leaveType} · {leave.totalDays} day(s) · {formatDate(leave.startDate)}
+                        </p>
+                      </div>
                     </div>
                     <StatusLabel status={leave.status} />
                   </div>
                 ))}
               </div>
             )}
-          </div>
+          </GlassPanel>
         </div>
       </div>
     );
@@ -318,70 +375,67 @@ export const DashboardPage = () => {
     return (
       <div className="space-y-6">
         <PageHeader
-          title={`Manager Dashboard`}
+          title="Manager Dashboard"
           subtitle={
             departments.length > 0
               ? `Managing: ${departments.map((d) => d.name).join(", ")}`
               : "No department assigned yet. Contact HR to assign your team."
           }
           actions={
-            <Link
-              to="/leaves"
-              className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 whitespace-nowrap shrink-0"
-            >
+            <Link to="/leaves" className="ns-btn-teal">
               Review Leave Requests
             </Link>
           }
         />
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard label="Team Size" value={stats.teamSize} icon={Users} accent="navy" />
+          <StatCard label="Team Size" value={stats.teamSize} icon={Users} accent="blue" />
           <StatCard label="Present Today" value={stats.todayPresent} icon={UserCheck} accent="teal" />
           <StatCard label="Not Checked In" value={stats.todayAbsent} icon={Clock} accent="slate" />
           <StatCard label="Pending Leaves" value={stats.pendingLeaves} icon={CalendarClock} accent="amber" />
         </div>
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <h2 className="mb-4 font-display text-base font-semibold text-slate-900">
-              Team Attendance (7 Days)
-            </h2>
-            <div className="h-60 w-full">
+          <GlassPanel className="p-5 sm:p-6">
+            <SectionTitle title="Team Attendance" subtitle="Last 7 calendar days" />
+            <div className="mt-5 h-60 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={charts.attendanceTrend}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                  <XAxis dataKey="date" tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} />
-                  <Tooltip />
-                  <Bar dataKey="present" name="Present" fill="#0d9488" radius={[5, 5, 0, 0]} />
-                  <Bar dataKey="late" name="Late" fill="#d97706" radius={[5, 5, 0, 0]} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" vertical={false} />
+                  <XAxis dataKey="date" tick={{ fontSize: 12, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+                  <Tooltip {...DARK_TOOLTIP_STYLE} />
+                  <Bar dataKey="present" name="Present" fill="#2dd4bf" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="late" name="Late" fill="#fbbf24" radius={[6, 6, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
-          </div>
+          </GlassPanel>
 
-          <div className="rounded-xl border border-slate-200 bg-white">
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-              <h2 className="font-display text-base font-semibold text-slate-900">
-                Recent Team Leaves
-              </h2>
-              <Link to="/leaves" className="text-xs font-medium text-blue-700 hover:underline">
-                View all
-              </Link>
+          <GlassPanel className="overflow-hidden">
+            <div className="border-b border-white/[0.07] px-5 py-4 sm:px-6">
+              <SectionTitle
+                title="Recent Team Leaves"
+                actions={
+                  <Link to="/leaves" className="text-xs font-medium text-teal-300 hover:underline">
+                    View all
+                  </Link>
+                }
+              />
             </div>
             {recentLeaves.length === 0 ? (
-              <p className="px-5 py-10 text-center text-sm text-slate-500">
+              <p className="px-5 py-12 text-center text-sm text-slate-400">
                 No leave requests in your department.
               </p>
             ) : (
-              <div className="divide-y divide-slate-100">
+              <div className="divide-y divide-white/[0.06]">
                 {recentLeaves.map((leave) => (
-                  <div key={leave._id} className="flex items-center justify-between gap-3 px-5 py-3">
+                  <div key={leave._id} className="flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-white/[0.03] sm:px-6">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-slate-900">
+                      <p className="truncate text-sm font-medium text-white">
                         {leave.employee?.user?.name || "Team Member"}
                       </p>
-                      <p className="text-xs text-slate-500 capitalize">
+                      <p className="text-xs capitalize text-slate-400 tabular-nums">
                         {leave.leaveType} · {leave.totalDays} day(s) · {formatDate(leave.startDate)}
                       </p>
                     </div>
@@ -390,20 +444,24 @@ export const DashboardPage = () => {
                 ))}
               </div>
             )}
-          </div>
+          </GlassPanel>
         </div>
 
         {team.length > 0 && (
-          <div className="rounded-xl border border-slate-200 bg-white">
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-              <h2 className="font-display text-base font-semibold text-slate-900">Team Members</h2>
-              <Link to="/employees" className="text-xs font-medium text-blue-700 hover:underline">
-                Directory
-              </Link>
+          <GlassPanel className="overflow-hidden">
+            <div className="border-b border-white/[0.07] px-5 py-4 sm:px-6">
+              <SectionTitle
+                title="Team Members"
+                actions={
+                  <Link to="/employees" className="text-xs font-medium text-teal-300 hover:underline">
+                    Directory
+                  </Link>
+                }
+              />
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-100 text-xs font-medium text-slate-500">
+                <thead className="ns-table-head">
                   <tr>
                     <th className="px-5 py-3">ID</th>
                     <th className="px-5 py-3">Name</th>
@@ -411,102 +469,144 @@ export const DashboardPage = () => {
                     <th className="px-5 py-3">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-white/[0.06]">
                   {team.map((emp) => (
-                    <tr key={emp._id} className="hover:bg-slate-50">
-                      <td className="px-5 py-3 font-mono text-xs text-slate-600">{emp.employeeId}</td>
-                      <td className="px-5 py-3 font-medium text-slate-900">{emp.user?.name}</td>
-                      <td className="px-5 py-3 text-slate-600">{emp.designation}</td>
-                      <td className="px-5 py-3"><StatusLabel status={emp.employmentStatus} /></td>
+                    <tr key={emp._id} className="ns-table-row">
+                      <td className="px-5 py-3.5 font-mono text-xs text-slate-300 tabular-nums">{emp.employeeId}</td>
+                      <td className="px-5 py-3.5 font-medium text-white">{emp.user?.name}</td>
+                      <td className="px-5 py-3.5 text-slate-300">{emp.designation}</td>
+                      <td className="px-5 py-3.5"><StatusLabel status={emp.employmentStatus} /></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-          </div>
+          </GlassPanel>
         )}
       </div>
     );
   }
 
-  // EMPLOYEE DASHBOARD
+  // EMPLOYEE DASHBOARD — Inspired directly by Reference Image 2 hero profile layout
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={`Hello, ${user.name}`}
-        subtitle={
-          data?.employee
-            ? `${data.employee.designation} · ${data.employee.department?.name || "Unassigned"} · ${data.employee.employeeId}`
-            : "Your account is active. HR has not yet linked an employee profile."
-        }
-      />
-
       {!data?.hasEmployeeProfile ? (
-        <EmptyState
-          icon={Users}
-          title="Employee profile pending setup"
-          description="Your login is active, but HR needs to link your employee ID, department, and leave balances before you can mark attendance or apply for leave."
-        />
+        <>
+          <PageHeader
+            title={`Hello, ${user.name}`}
+            subtitle="Your account is active. HR has not yet linked an employee profile."
+          />
+          <EmptyState
+            icon={Users}
+            title="Employee profile pending setup"
+            description="Your login is active, but HR needs to link your employee ID, department, and leave balances before you can mark attendance or apply for leave."
+          />
+        </>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard
-              label="Casual Leave Left"
-              value={data.leaveBalance.casual}
-              subtext="Days available"
-              icon={CalendarClock}
-              accent="blue"
-            />
-            <StatCard
-              label="Sick Leave Left"
-              value={data.leaveBalance.sick}
-              subtext="Days available"
-              icon={CalendarClock}
-              accent="teal"
-            />
-            <StatCard
-              label="Earned Leave Left"
-              value={data.leaveBalance.earned}
-              subtext="Days available"
-              icon={CalendarClock}
-              accent="navy"
-            />
-            <StatCard
-              label="Latest Net Pay"
-              value={data.latestPayroll ? formatCurrency(data.latestPayroll.netSalary) : "—"}
-              subtext={
-                data.latestPayroll
-                  ? `Month ${data.latestPayroll.month}/${data.latestPayroll.year} · ${data.latestPayroll.status}`
-                  : "No salary slip yet"
+          {/* Hero Employee Profile Card (Reference Image 2 signature layout) */}
+          <GlassPanel className="p-5 sm:p-6">
+            <SectionTitle
+              title="Detail Employee"
+              actions={
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <StatusLabel status={data.employee?.employmentStatus || "active"} />
+                  <Link to="/payroll" className="ns-btn-teal px-3.5 py-2 text-xs">
+                    <Wallet className="h-3.5 w-3.5" />
+                    <span>Salary Slips</span>
+                  </Link>
+                </div>
               }
-              icon={Wallet}
-              accent="emerald"
             />
-          </div>
+
+            <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-center">
+              <UserAvatar src={data.employee?.profileImage} name={user.name} size="xl" />
+              <div className="min-w-0 flex-1">
+                <h1 className="font-display text-2xl font-bold tracking-tight text-white">
+                  {user.name}
+                </h1>
+                <div className="mt-3 grid gap-4 sm:grid-cols-3">
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-1.5 text-xs text-slate-400">
+                      <Briefcase className="h-3.5 w-3.5 text-slate-500" />
+                      <span>Role</span>
+                    </p>
+                    <p className="mt-1 truncate text-sm font-semibold text-white">
+                      {data.employee?.designation || "Employee"}
+                    </p>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-1.5 text-xs text-slate-400">
+                      <Phone className="h-3.5 w-3.5 text-slate-500" />
+                      <span>Phone Number</span>
+                    </p>
+                    <p className="mt-1 truncate text-sm font-semibold text-white tabular-nums">
+                      {data.employee?.phone || "—"}
+                    </p>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-1.5 text-xs text-slate-400">
+                      <Mail className="h-3.5 w-3.5 text-slate-500" />
+                      <span>Email Address</span>
+                    </p>
+                    <p className="mt-1 truncate text-sm font-semibold text-white">{user.email}</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 4-column Summary Metric Strip */}
+            <div className="mt-6 grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+              <MetricTile
+                icon={CalendarClock}
+                value={data.leaveBalance?.casual ?? 0}
+                label="Casual Leave Left"
+                accent="blue"
+              />
+              <MetricTile
+                icon={CalendarClock}
+                value={data.leaveBalance?.sick ?? 0}
+                label="Sick Leave Left"
+                accent="teal"
+              />
+              <MetricTile
+                icon={CalendarClock}
+                value={data.leaveBalance?.earned ?? 0}
+                label="Earned Leave Left"
+                accent="violet"
+              />
+              <MetricTile
+                icon={Wallet}
+                value={data.latestPayroll ? formatCurrency(data.latestPayroll.netSalary) : "—"}
+                label={
+                  data.latestPayroll
+                    ? `Latest Pay (${data.latestPayroll.month}/${data.latestPayroll.year})`
+                    : "No Salary Slip Yet"
+                }
+                accent="emerald"
+              />
+            </div>
+          </GlassPanel>
 
           <div className="grid gap-6 lg:grid-cols-2">
             {/* Today's Check-in Card */}
-            <div className="rounded-xl border border-slate-200 bg-white p-6">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <h2 className="font-display text-base font-semibold text-slate-900">
-                    Today's Attendance
-                  </h2>
-                  <p className="mt-0.5 text-sm text-slate-500">{formatDate(new Date())}</p>
-                </div>
-                {data.todayAttendance && <StatusLabel status={data.todayAttendance.status} />}
-              </div>
+            <GlassPanel className="p-5 sm:p-6">
+              <SectionTitle
+                title="Today's Attendance"
+                subtitle={formatDate(new Date())}
+                actions={data.todayAttendance && <StatusLabel status={data.todayAttendance.status} />}
+              />
 
-              <div className="mt-5 grid grid-cols-2 gap-4 border-y border-slate-100 py-4">
-                <div>
-                  <p className="text-xs text-slate-500">Check In</p>
-                  <p className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums">
+              <div className="mt-5 grid grid-cols-2 gap-3.5">
+                <div className="ns-glass-subcard p-4">
+                  <p className="text-xs text-slate-400">Check In Time</p>
+                  <p className="mt-1.5 font-mono text-xl font-bold text-white tabular-nums">
                     {data.todayAttendance ? formatTime(data.todayAttendance.checkIn) : "—"}
                   </p>
                 </div>
-                <div>
-                  <p className="text-xs text-slate-500">Check Out</p>
-                  <p className="mt-1 font-mono text-lg font-semibold text-slate-900 tabular-nums">
+                <div className="ns-glass-subcard p-4">
+                  <p className="text-xs text-slate-400">Check Out Time</p>
+                  <p className="mt-1.5 font-mono text-xl font-bold text-white tabular-nums">
                     {data.todayAttendance?.checkOut ? formatTime(data.todayAttendance.checkOut) : "—"}
                   </p>
                 </div>
@@ -518,7 +618,7 @@ export const DashboardPage = () => {
                     type="button"
                     disabled={clockBusy}
                     onClick={() => handleClockAction("in")}
-                    className="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-700 disabled:opacity-60"
+                    className="ns-btn-teal"
                   >
                     <LogIn className="h-4 w-4" />
                     <span>{clockBusy ? "Checking in..." : "Check In"}</span>
@@ -528,45 +628,50 @@ export const DashboardPage = () => {
                     type="button"
                     disabled={clockBusy}
                     onClick={() => handleClockAction("out")}
-                    className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 disabled:opacity-60"
+                    className="ns-btn-primary"
                   >
                     <LogOut className="h-4 w-4" />
                     <span>{clockBusy ? "Checking out..." : "Check Out"}</span>
                   </button>
                 ) : (
-                  <p className="text-sm text-slate-600 tabular-nums">
+                  <p className="text-sm font-medium text-teal-300 tabular-nums">
                     Shift completed · {Number(data.todayAttendance.workingHours || 0).toFixed(2)} hours logged
                   </p>
                 )}
-                <Link to="/attendance" className="text-sm font-medium text-blue-700 hover:underline">
+                <Link to="/attendance" className="text-sm font-medium text-sky-400 hover:underline">
                   View history
                 </Link>
               </div>
-            </div>
+            </GlassPanel>
 
-            {/* Recent Leave Requests */}
-            <div className="rounded-xl border border-slate-200 bg-white">
-              <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-                <h2 className="font-display text-base font-semibold text-slate-900">
-                  Recent Leave Applications
-                </h2>
-                <Link to="/leaves" className="text-xs font-medium text-blue-700 hover:underline">
-                  Apply / View
-                </Link>
+            {/* Recent Leave Applications */}
+            <GlassPanel className="overflow-hidden">
+              <div className="border-b border-white/[0.07] px-5 py-4 sm:px-6">
+                <SectionTitle
+                  title="Recent Leave Applications"
+                  actions={
+                    <Link to="/leaves" className="text-xs font-medium text-teal-300 hover:underline">
+                      Apply / View
+                    </Link>
+                  }
+                />
               </div>
               {data.recentLeaves.length === 0 ? (
-                <p className="px-5 py-10 text-center text-sm text-slate-500">
+                <p className="px-5 py-12 text-center text-sm text-slate-400">
                   You have not submitted any leave requests yet.
                 </p>
               ) : (
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-white/[0.06]">
                   {data.recentLeaves.map((leave) => (
-                    <div key={leave._id} className="flex items-center justify-between gap-3 px-5 py-3">
+                    <div
+                      key={leave._id}
+                      className="flex items-center justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-white/[0.03] sm:px-6"
+                    >
                       <div>
-                        <p className="text-sm font-medium capitalize text-slate-900">
+                        <p className="text-sm font-medium capitalize text-white">
                           {leave.leaveType} Leave
                         </p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-slate-400 tabular-nums">
                           {formatDate(leave.startDate)} – {formatDate(leave.endDate)} · {leave.totalDays} day(s)
                         </p>
                       </div>
@@ -575,7 +680,7 @@ export const DashboardPage = () => {
                   ))}
                 </div>
               )}
-            </div>
+            </GlassPanel>
           </div>
         </>
       )}

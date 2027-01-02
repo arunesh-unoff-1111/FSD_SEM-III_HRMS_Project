@@ -4,7 +4,13 @@ import { useNavigate } from "react-router-dom";
 import { useToast } from "../../context/ToastContext.jsx";
 import { notificationService } from "../../services/hrmsService.js";
 import { formatRelativeTime, getErrorMessage } from "../../utils/formatters.js";
-import { EmptyState, ErrorNotice, PageHeader, TableSkeleton } from "../../components/UIPrimitives.jsx";
+import {
+  EmptyState,
+  ErrorNotice,
+  GlassPanel,
+  PageHeader,
+  TableSkeleton
+} from "../../components/UIPrimitives.jsx";
 
 export const NotificationsPage = () => {
   const toast = useToast();
@@ -70,12 +76,14 @@ export const NotificationsPage = () => {
         subtitle={`${unreadCount} unread notification${unreadCount === 1 ? "" : "s"}`}
         actions={
           <>
-            <div className="flex items-center gap-1 rounded-lg bg-slate-100 p-1">
+            <div className="flex items-center gap-1 rounded-xl border border-white/[0.08] bg-[#0a1229]/80 p-1">
               <button
                 type="button"
                 onClick={() => setUnreadOnly(false)}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium ${
-                  !unreadOnly ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"
+                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+                  !unreadOnly
+                    ? "bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-sm"
+                    : "text-slate-400 hover:text-white"
                 }`}
               >
                 All
@@ -83,20 +91,18 @@ export const NotificationsPage = () => {
               <button
                 type="button"
                 onClick={() => setUnreadOnly(true)}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium ${
-                  unreadOnly ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"
+                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+                  unreadOnly
+                    ? "bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-sm"
+                    : "text-slate-400 hover:text-white"
                 }`}
               >
                 Unread
               </button>
             </div>
             {unreadCount > 0 && (
-              <button
-                type="button"
-                onClick={handleMarkAll}
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
-              >
-                <CheckCheck className="h-4 w-4" />
+              <button type="button" onClick={handleMarkAll} className="ns-btn-secondary py-2 text-xs">
+                <CheckCheck className="h-4 w-4 text-teal-300" />
                 <span>Mark all read</span>
               </button>
             )}
@@ -112,15 +118,19 @@ export const NotificationsPage = () => {
         <EmptyState
           icon={Bell}
           title="You're all caught up"
-          description={unreadOnly ? "No unread notifications right now." : "Leave updates, attendance alerts, and payroll notices will appear here."}
+          description={
+            unreadOnly
+              ? "No unread notifications right now."
+              : "Leave updates, attendance alerts, and payroll notices will appear here."
+          }
         />
       ) : (
-        <div className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <GlassPanel className="divide-y divide-white/[0.06] overflow-hidden">
           {notifications.map((n) => (
             <div
               key={n._id}
-              className={`flex flex-wrap items-start justify-between gap-4 px-5 py-4 transition-colors ${
-                n.isRead ? "bg-white" : "bg-blue-50/40"
+              className={`flex flex-wrap items-start justify-between gap-4 px-5 py-4 transition-colors sm:px-6 ${
+                n.isRead ? "bg-transparent hover:bg-white/[0.03]" : "bg-blue-500/[0.09] hover:bg-blue-500/[0.13]"
               }`}
             >
               <button
@@ -131,26 +141,26 @@ export const NotificationsPage = () => {
                 }}
                 className="min-w-0 flex-1 text-left"
               >
-                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                  <span className="capitalize font-medium text-slate-700">{n.type}</span>
+                <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                  <span className="font-medium capitalize text-slate-200">{n.type}</span>
                   <span aria-hidden="true">·</span>
                   <span>{formatRelativeTime(n.createdAt)}</span>
                   {!n.isRead && (
                     <>
                       <span aria-hidden="true">·</span>
-                      <span className="font-semibold text-blue-700">Unread</span>
+                      <span className="font-semibold text-teal-300">Unread</span>
                     </>
                   )}
                 </div>
-                <p className="mt-1 font-medium text-slate-900">{n.title}</p>
-                <p className="mt-0.5 text-sm text-slate-600">{n.message}</p>
+                <p className="mt-1 font-medium text-white">{n.title}</p>
+                <p className="mt-0.5 text-sm text-slate-300">{n.message}</p>
               </button>
-              <div className="flex items-center gap-1 shrink-0">
+              <div className="flex shrink-0 items-center gap-1">
                 {!n.isRead && (
                   <button
                     type="button"
                     onClick={() => handleMarkRead(n._id)}
-                    className="rounded-lg p-1.5 text-slate-500 hover:bg-white hover:text-blue-700"
+                    className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-white/[0.1] hover:text-teal-300"
                     title="Mark as read"
                   >
                     <Check className="h-4 w-4" />
@@ -159,7 +169,7 @@ export const NotificationsPage = () => {
                 <button
                   type="button"
                   onClick={() => handleDelete(n._id)}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-700"
+                  className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-500/15 hover:text-rose-300"
                   title="Delete notification"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -167,7 +177,7 @@ export const NotificationsPage = () => {
               </div>
             </div>
           ))}
-        </div>
+        </GlassPanel>
       )}
     </div>
   );

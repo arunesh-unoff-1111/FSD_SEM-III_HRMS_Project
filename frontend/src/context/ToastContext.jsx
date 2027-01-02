@@ -42,26 +42,26 @@ export const ToastProvider = ({ children }) => {
           return (
             <div
               key={item.id}
-              className={`pointer-events-auto flex items-start gap-3 rounded-lg border px-4 py-3 text-sm shadow-lg transition-all ${
+              className={`pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3 text-sm text-slate-100 shadow-[0_16px_40px_rgba(0,0,0,0.55)] backdrop-blur-xl transition-all ${
                 isSuccess
-                  ? "border-emerald-200 bg-white text-slate-900"
+                  ? "border-emerald-400/25 bg-[#0d1d2e]/92"
                   : isError
-                    ? "border-red-200 bg-white text-slate-900"
-                    : "border-slate-200 bg-white text-slate-900"
+                    ? "border-rose-400/25 bg-[#1f1224]/92"
+                    : "border-blue-400/25 bg-[#0f1a38]/92"
               }`}
             >
               {isSuccess ? (
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
               ) : isError ? (
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
               ) : (
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-400" />
               )}
-              <p className="flex-1 leading-snug">{item.message}</p>
+              <p className="flex-1 leading-snug text-slate-100">{item.message}</p>
               <button
                 type="button"
                 onClick={() => dismiss(item.id)}
-                className="rounded p-0.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                className="rounded-md p-0.5 text-slate-400 transition-colors hover:bg-white/10 hover:text-white"
                 aria-label="Dismiss notification"
               >
                 <X className="h-3.5 w-3.5" />

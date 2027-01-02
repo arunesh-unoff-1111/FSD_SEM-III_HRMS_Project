@@ -8,6 +8,7 @@ import {
   ConfirmDialog,
   EmptyState,
   ErrorNotice,
+  GlassPanel,
   Modal,
   PageHeader,
   StatusLabel,
@@ -130,11 +131,7 @@ export const DepartmentsPage = () => {
         subtitle="Organize teams, assign department heads, and monitor headcount."
         actions={
           isAdmin && (
-            <button
-              type="button"
-              onClick={openCreate}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 whitespace-nowrap shrink-0"
-            >
+            <button type="button" onClick={openCreate} className="ns-btn-primary">
               <Plus className="h-4 w-4" />
               <span>Create Department</span>
             </button>
@@ -157,10 +154,13 @@ export const DepartmentsPage = () => {
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {departments.map((dept) => (
-            <div key={dept._id} className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5">
+            <GlassPanel
+              key={dept._id}
+              className="flex flex-col justify-between p-5 transition-colors hover:border-white/[0.16]"
+            >
               <div>
                 <div className="flex items-start justify-between gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-800">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-400/25 bg-blue-500/15 text-blue-300">
                     <Building2 className="h-5 w-5" />
                   </div>
                   {isAdmin && (
@@ -168,7 +168,7 @@ export const DepartmentsPage = () => {
                       <button
                         type="button"
                         onClick={() => openEdit(dept)}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-blue-700"
+                        className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-white/[0.08] hover:text-blue-300"
                         title="Edit department"
                       >
                         <Pencil className="h-4 w-4" />
@@ -176,7 +176,7 @@ export const DepartmentsPage = () => {
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(dept)}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-700"
+                        className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-500/15 hover:text-rose-300"
                         title="Delete department"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -185,38 +185,38 @@ export const DepartmentsPage = () => {
                   )}
                 </div>
 
-                <h2 className="mt-4 font-display text-lg font-semibold text-slate-900">
+                <h2 className="mt-4 font-display text-lg font-semibold text-white">
                   {dept.name}
                 </h2>
-                <p className="mt-1 line-clamp-2 text-sm text-slate-500">
+                <p className="mt-1 line-clamp-2 text-sm text-slate-400">
                   {dept.description || "No description provided."}
                 </p>
               </div>
 
-              <div className="mt-5 space-y-2 border-t border-slate-100 pt-4 text-xs text-slate-600">
+              <div className="mt-5 space-y-2 border-t border-white/[0.07] pt-4 text-xs text-slate-400">
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500">Department Head</span>
-                  <span className="font-medium text-slate-800">{dept.head?.name || "Unassigned"}</span>
+                  <span>Department Head</span>
+                  <span className="font-medium text-slate-100">{dept.head?.name || "Unassigned"}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-slate-500">Created</span>
-                  <span className="tabular-nums">{formatDate(dept.createdAt)}</span>
+                  <span>Created</span>
+                  <span className="tabular-nums text-slate-300">{formatDate(dept.createdAt)}</span>
                 </div>
                 <div className="flex items-center justify-between pt-2">
-                  <span className="inline-flex items-center gap-1.5 font-medium text-slate-900 tabular-nums">
-                    <Users className="h-3.5 w-3.5 text-slate-400" />
+                  <span className="inline-flex items-center gap-1.5 font-medium text-white tabular-nums">
+                    <Users className="h-3.5 w-3.5 text-teal-300" />
                     {dept.employeeCount} employee{dept.employeeCount === 1 ? "" : "s"}
                   </span>
                   <button
                     type="button"
                     onClick={() => openRoster(dept)}
-                    className="font-medium text-blue-700 hover:underline"
+                    className="font-medium text-sky-400 hover:text-sky-300 hover:underline"
                   >
                     View team
                   </button>
                 </div>
               </div>
-            </div>
+            </GlassPanel>
           ))}
         </div>
       )}
@@ -230,32 +230,32 @@ export const DepartmentsPage = () => {
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">Department Name *</label>
+            <label className="ns-label">Department Name *</label>
             <input
               type="text"
               required
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder="Engineering"
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+              className="ns-input"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">Description</label>
+            <label className="ns-label">Description</label>
             <textarea
               rows={3}
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
               placeholder="Responsibilities and scope of this department..."
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+              className="ns-input"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">Department Head</label>
+            <label className="ns-label">Department Head</label>
             <select
               value={form.head}
               onChange={(e) => setForm({ ...form, head: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+              className="ns-select w-full"
             >
               <option value="">Unassigned</option>
               {users.map((u) => (
@@ -266,18 +266,10 @@ export const DepartmentsPage = () => {
             </select>
           </div>
           <div className="flex justify-end gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => setModalOpen(false)}
-              className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
+            <button type="button" onClick={() => setModalOpen(false)} className="ns-btn-secondary">
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-60"
-            >
+            <button type="submit" disabled={saving} className="ns-btn-primary">
               {saving ? "Saving..." : editing ? "Save Changes" : "Create"}
             </button>
           </div>
@@ -294,27 +286,27 @@ export const DepartmentsPage = () => {
         {rosterLoading ? (
           <TableSkeleton rows={3} columns={3} />
         ) : !rosterData?.employees?.length ? (
-          <p className="py-6 text-center text-sm text-slate-500">
+          <p className="py-6 text-center text-sm text-slate-400">
             No employees are currently assigned to this department.
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-100 text-xs text-slate-500">
+              <thead className="ns-table-head">
                 <tr>
-                  <th className="py-2 pr-4">ID</th>
-                  <th className="py-2 pr-4">Name</th>
-                  <th className="py-2 pr-4">Designation</th>
-                  <th className="py-2">Status</th>
+                  <th className="py-2.5 pr-4">ID</th>
+                  <th className="py-2.5 pr-4">Name</th>
+                  <th className="py-2.5 pr-4">Designation</th>
+                  <th className="py-2.5">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-white/[0.06]">
                 {rosterData.employees.map((emp) => (
-                  <tr key={emp._id}>
-                    <td className="py-2.5 pr-4 font-mono text-xs">{emp.employeeId}</td>
-                    <td className="py-2.5 pr-4 font-medium text-slate-900">{emp.user?.name}</td>
-                    <td className="py-2.5 pr-4 text-slate-600">{emp.designation}</td>
-                    <td className="py-2.5"><StatusLabel status={emp.employmentStatus} /></td>
+                  <tr key={emp._id} className="ns-table-row">
+                    <td className="py-3 pr-4 font-mono text-xs text-teal-300 tabular-nums">{emp.employeeId}</td>
+                    <td className="py-3 pr-4 font-medium text-white">{emp.user?.name}</td>
+                    <td className="py-3 pr-4 text-slate-300">{emp.designation}</td>
+                    <td className="py-3"><StatusLabel status={emp.employmentStatus} /></td>
                   </tr>
                 ))}
               </tbody>

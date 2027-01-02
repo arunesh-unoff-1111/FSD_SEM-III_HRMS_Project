@@ -1,12 +1,24 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { AlertTriangle, Eye, EyeOff, KeyRound, ShieldCheck } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Lock,
+  Mail,
+  ShieldCheck,
+  User
+} from "lucide-react";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
 import { authService } from "../../services/hrmsService.js";
 import { getErrorMessage } from "../../utils/formatters.js";
 import { Modal } from "../../components/UIPrimitives.jsx";
-import authOfficeImg from "../../assets/auth_office.jpg";
+import { AuthShowcase } from "../../components/AuthShowcase.jsx";
+
+const REMEMBER_EMAIL_KEY = "northstar_remembered_email";
 
 export const LoginPage = () => {
   const { login, setupInitialAdmin, dbConnected, needsSetup, checkStatus } = useAuth();
@@ -15,6 +27,7 @@ export const LoginPage = () => {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberEmail, setRememberEmail] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -23,6 +36,7 @@ export const LoginPage = () => {
   const [adminName, setAdminName] = useState("");
   const [adminEmail, setAdminEmail] = useState("");
   const [adminPassword, setAdminPassword] = useState("");
+  const [showAdminPassword, setShowAdminPassword] = useState(false);
   const [showSetupForm, setShowSetupForm] = useState(false);
 
   // Forgot/reset password modal state
@@ -33,12 +47,34 @@ export const LoginPage = () => {
   const [resetStep, setResetStep] = useState("request");
   const [resetLoading, setResetLoading] = useState(false);
 
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(REMEMBER_EMAIL_KEY);
+      if (saved) {
+        setEmail(saved);
+        setRememberEmail(true);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
   const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
     setSubmitting(true);
     try {
-      await login(email.trim(), password);
+      const trimmedEmail = email.trim();
+      await login(trimmedEmail, password);
+      try {
+        if (rememberEmail) {
+          localStorage.setItem(REMEMBER_EMAIL_KEY, trimmedEmail);
+        } else {
+          localStorage.removeItem(REMEMBER_EMAIL_KEY);
+        }
+      } catch {
+        // Ignore storage errors
+      }
       toast.success("Welcome back!");
       navigate("/");
     } catch (err) {
@@ -105,33 +141,41 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="grid min-h-screen bg-white lg:grid-cols-2">
+    <div className="ns-ambient-bg relative grid min-h-screen overflow-hidden text-slate-100 lg:grid-cols-[minmax(400px,46%)_1fr]">
+      {/* Decorative dot grid bottom left */}
+      <div
+        aria-hidden="true"
+        className="ns-dot-grid pointer-events-none fixed bottom-4 left-4 h-24 w-24 opacity-40"
+      />
+
       {/* Left Form Panel */}
-      <div className="flex flex-col justify-between px-6 py-8 sm:px-12 lg:px-16">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 font-display text-sm font-bold text-white">
+      <div className="relative z-10 flex flex-col justify-between px-6 py-8 sm:px-12 lg:px-12 xl:px-16">
+        {/* Brand Header */}
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-400/35 bg-[#0e1938] font-display text-sm font-extrabold text-white shadow-[0_6px_22px_rgba(37,99,235,0.3)]">
             NH
           </div>
-          <span className="font-display text-lg font-bold tracking-tight text-slate-900">
+          <span className="font-display text-lg font-bold tracking-tight text-white">
             Northstar HR
           </span>
         </div>
 
+        {/* Form Body */}
         <div className="mx-auto my-10 w-full max-w-md">
           {dbConnected === false && (
-            <div className="mb-6 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+            <div className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-400/30 bg-amber-500/10 p-4 text-sm text-amber-100 backdrop-blur-md">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
               <div>
-                <p className="font-medium">MongoDB Atlas is not connected yet</p>
-                <p className="mt-1 text-xs leading-relaxed text-amber-800">
-                  Set <code className="font-mono">MONGO_URI</code> and{" "}
-                  <code className="font-mono">JWT_SECRET</code> in your backend environment to
-                  enable sign-in and live records.
+                <p className="font-semibold text-amber-200">Database is not connected yet</p>
+                <p className="mt-1 text-xs leading-relaxed text-amber-100/80">
+                  Set <code className="font-mono text-amber-200">MONGO_URI</code> and{" "}
+                  <code className="font-mono text-amber-200">JWT_SECRET</code> in your backend
+                  environment to enable sign-in and live records.
                 </p>
                 <button
                   type="button"
                   onClick={checkStatus}
-                  className="mt-2 text-xs font-semibold text-amber-900 underline"
+                  className="mt-2 text-xs font-semibold text-amber-200 underline hover:text-white"
                 >
                   Recheck connection
                 </button>
@@ -141,159 +185,189 @@ export const LoginPage = () => {
 
           {needsSetup && showSetupForm ? (
             <>
-              <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
-                Set up initial Admin account
-              </h1>
-              <p className="mt-1.5 text-sm text-slate-500">
-                No administrator exists yet. This one-time setup locks automatically once saved.
-              </p>
+              <div className="text-center lg:text-left">
+                <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-[34px] [text-wrap:balance]">
+                  Initial Admin Setup
+                </h1>
+                <p className="mt-2 text-sm text-slate-300/85">
+                  No administrator exists yet. This one-time setup locks automatically once saved.
+                </p>
+              </div>
 
               {error && (
-                <div className="mt-5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+                <div className="mt-5 rounded-xl border border-rose-400/30 bg-rose-500/12 px-3.5 py-2.5 text-sm text-rose-200">
                   {error}
                 </div>
               )}
 
-              <form onSubmit={handleSetupAdmin} className="mt-6 space-y-4">
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-slate-700">Full name</label>
+              <form onSubmit={handleSetupAdmin} className="mt-7 space-y-4">
+                <div className="relative">
+                  <User className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <input
                     type="text"
                     required
                     value={adminName}
                     onChange={(e) => setAdminName(e.target.value)}
-                    placeholder="HR Administrator"
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                    placeholder="Full Name"
+                    aria-label="Full Name"
+                    className="ns-input pl-10 py-3"
                   />
                 </div>
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-slate-700">Work email</label>
+                <div className="relative">
+                  <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <input
                     type="email"
                     required
                     value={adminEmail}
                     onChange={(e) => setAdminEmail(e.target.value)}
-                    placeholder="admin@company.com"
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                    placeholder="Work Email"
+                    aria-label="Work Email"
+                    className="ns-input pl-10 py-3"
                   />
                 </div>
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                    Password (min 8 characters)
-                  </label>
+                <div className="relative">
+                  <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <input
-                    type="password"
+                    type={showAdminPassword ? "text" : "password"}
                     required
                     minLength={8}
                     value={adminPassword}
                     onChange={(e) => setAdminPassword(e.target.value)}
-                    placeholder="Create a strong password"
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                    placeholder="Password (min 8 characters)"
+                    aria-label="Password"
+                    className="ns-input pl-10 pr-10 py-3"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowAdminPassword((v) => !v)}
+                    className="absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400 hover:text-white"
+                    aria-label={showAdminPassword ? "Hide password" : "Show password"}
+                  >
+                    {showAdminPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
                 </div>
+
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-slate-800 disabled:opacity-60"
+                  className="ns-btn-primary mt-2 w-full py-3"
                 >
-                  {submitting ? "Creating account..." : "Create Admin Account"}
+                  <span>{submitting ? "Creating account..." : "Create Admin Account"}</span>
+                  {!submitting && <ArrowRight className="h-4 w-4" />}
                 </button>
               </form>
 
               <button
                 type="button"
-                onClick={() => setShowSetupForm(false)}
-                className="mt-4 w-full text-center text-sm font-medium text-slate-600 hover:text-slate-900"
+                onClick={() => {
+                  setError("");
+                  setShowSetupForm(false);
+                }}
+                className="mt-5 w-full text-center text-sm font-medium text-sky-400 transition-colors hover:text-sky-300"
               >
                 Back to Sign In
               </button>
             </>
           ) : (
             <>
-              <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
-                Sign in to your workspace
-              </h1>
-              <p className="mt-1.5 text-sm text-slate-500">
-                Manage employees, attendance, leave requests, and monthly payroll in one place.
-              </p>
+              <div className="text-center lg:text-left">
+                <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-[36px] [text-wrap:balance]">
+                  Welcome Back
+                </h1>
+                <p className="mt-2 text-sm text-slate-300/85">
+                  Sign in to Northstar HR and manage your team smarter.
+                </p>
+              </div>
 
               {error && (
-                <div className="mt-5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+                <div className="mt-5 rounded-xl border border-rose-400/30 bg-rose-500/12 px-3.5 py-2.5 text-sm text-rose-200">
                   {error}
                 </div>
               )}
 
-              <form onSubmit={handleLogin} className="mt-6 space-y-4">
-                <div>
-                  <label className="mb-1.5 block text-sm font-medium text-slate-700">
-                    Email address
-                  </label>
+              <form onSubmit={handleLogin} className="mt-7 space-y-4">
+                <div className="relative">
+                  <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <input
                     type="email"
                     required
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@company.com"
-                    className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                    placeholder="Work Email"
+                    aria-label="Email address"
+                    className="ns-input pl-10 py-3"
                   />
                 </div>
 
-                <div>
-                  <div className="mb-1.5 flex items-center justify-between">
-                    <label className="block text-sm font-medium text-slate-700">Password</label>
-                    <button
-                      type="button"
-                      onClick={() => setResetOpen(true)}
-                      className="text-xs font-medium text-blue-700 hover:underline"
-                    >
-                      Forgot password?
-                    </button>
-                  </div>
-                  <div className="relative">
+                <div className="relative">
+                  <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    required
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Password"
+                    aria-label="Password"
+                    className="ns-input pl-10 pr-10 py-3"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute inset-y-0 right-0 flex items-center px-3.5 text-slate-400 hover:text-white"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-between gap-3 pt-0.5 text-xs">
+                  <label className="flex cursor-pointer items-center gap-2 text-slate-300 select-none">
                     <input
-                      type={showPassword ? "text" : "password"}
-                      required
-                      autoComplete="current-password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Enter your password"
-                      className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 pr-10 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+                      type="checkbox"
+                      checked={rememberEmail}
+                      onChange={(e) => setRememberEmail(e.target.checked)}
+                      className="h-4 w-4 rounded border-white/20 bg-white/10 accent-blue-500"
                     />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((v) => !v)}
-                      className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600"
-                      aria-label={showPassword ? "Hide password" : "Show password"}
-                    >
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
+                    <span>Remember email</span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setResetOpen(true)}
+                    className="font-medium text-sky-400 transition-colors hover:text-sky-300 hover:underline"
+                  >
+                    Forgot password?
+                  </button>
                 </div>
 
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-800 disabled:opacity-60"
+                  className="ns-btn-primary mt-2 w-full rounded-full py-3"
                 >
-                  {submitting ? "Signing in..." : "Sign in"}
+                  <span>{submitting ? "Signing in..." : "Sign In"}</span>
+                  {!submitting && <ArrowRight className="h-4 w-4" />}
                 </button>
               </form>
 
               {needsSetup && (
                 <button
                   type="button"
-                  onClick={() => setShowSetupForm(true)}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-100"
+                  onClick={() => {
+                    setError("");
+                    setShowSetupForm(true);
+                  }}
+                  className="ns-btn-secondary mt-4 w-full rounded-full py-2.5"
                 >
-                  <ShieldCheck className="h-4 w-4 text-teal-600" />
+                  <ShieldCheck className="h-4 w-4 text-teal-300" />
                   <span>First-time Admin Setup</span>
                 </button>
               )}
 
-              <p className="mt-6 text-center text-sm text-slate-600">
+              <p className="mt-6 text-center text-sm text-slate-400">
                 New employee?{" "}
-                <Link to="/register" className="font-semibold text-blue-700 hover:underline">
+                <Link to="/register" className="font-semibold text-sky-400 hover:text-sky-300 hover:underline">
                   Create an account
                 </Link>
               </p>
@@ -301,31 +375,15 @@ export const LoginPage = () => {
           )}
         </div>
 
-        <p className="text-xs text-slate-400">
+        {/* Quiet Footer */}
+        <p className="text-center text-xs text-slate-500 lg:text-left">
           Northstar HR · Human Resource Management System
         </p>
       </div>
 
-      {/* Right Architectural Visual Panel */}
-      <div className="relative hidden overflow-hidden bg-slate-900 lg:block">
-        <img
-          src={authOfficeImg}
-          alt="Modern corporate office workspace"
-          className="h-full w-full object-cover"
-          referrerPolicy="no-referrer"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/45 to-slate-900/20" />
-        <div className="absolute inset-x-10 bottom-10 max-w-lg text-white">
-          <p className="text-xs font-medium tracking-wide text-blue-200">
-            Role-based HR operations
-          </p>
-          <h2 className="mt-2 font-display text-3xl font-bold leading-tight tracking-tight [text-wrap:balance]">
-            One connected platform for people, attendance, leave, and payroll.
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-slate-200">
-            Built with tailored workspaces for Admin/HR teams, Department Managers, and Employees.
-          </p>
-        </div>
+      {/* Right Smartphone & Feature Showcase */}
+      <div className="relative border-t border-white/[0.06] lg:border-t-0 lg:border-l">
+        <AuthShowcase />
       </div>
 
       {/* Forgot / Reset Password Modal */}
@@ -345,29 +403,25 @@ export const LoginPage = () => {
         {resetStep === "request" ? (
           <form onSubmit={handleForgotSubmit} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">Email</label>
+              <label className="ns-label">Email</label>
               <input
                 type="email"
                 required
                 value={resetEmail}
                 onChange={(e) => setResetEmail(e.target.value)}
                 placeholder="you@company.com"
-                className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none"
+                className="ns-input"
               />
             </div>
-            <div className="flex justify-end gap-2">
+            <div className="flex justify-end gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={() => setResetOpen(false)}
-                className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="ns-btn-secondary"
               >
                 Cancel
               </button>
-              <button
-                type="submit"
-                disabled={resetLoading}
-                className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-60"
-              >
+              <button type="submit" disabled={resetLoading} className="ns-btn-primary">
                 <KeyRound className="h-4 w-4" />
                 <span>{resetLoading ? "Sending..." : "Request Token"}</span>
               </button>
@@ -376,39 +430,35 @@ export const LoginPage = () => {
         ) : (
           <form onSubmit={handleResetConfirm} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">Reset token</label>
+              <label className="ns-label">Reset token</label>
               <input
                 type="text"
                 required
                 value={resetToken}
                 onChange={(e) => setResetToken(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3.5 py-2 font-mono text-xs focus:border-blue-600 focus:outline-none"
+                className="ns-input font-mono text-xs"
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">New password</label>
+              <label className="ns-label">New password</label>
               <input
                 type="password"
                 required
                 minLength={6}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none"
+                className="ns-input"
               />
             </div>
-            <div className="flex justify-end gap-2">
+            <div className="flex justify-end gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={() => setResetStep("request")}
-                className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="ns-btn-secondary"
               >
                 Back
               </button>
-              <button
-                type="submit"
-                disabled={resetLoading}
-                className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-60"
-              >
+              <button type="submit" disabled={resetLoading} className="ns-btn-primary">
                 {resetLoading ? "Updating..." : "Reset Password"}
               </button>
             </div>

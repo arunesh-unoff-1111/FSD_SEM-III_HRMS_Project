@@ -8,6 +8,7 @@ import {
   ConfirmDialog,
   EmptyState,
   ErrorNotice,
+  GlassPanel,
   Modal,
   PageHeader,
   StatCard,
@@ -174,11 +175,7 @@ export const PayrollPage = () => {
         }
         actions={
           isAdmin && (
-            <button
-              type="button"
-              onClick={openCreate}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 whitespace-nowrap shrink-0"
-            >
+            <button type="button" onClick={openCreate} className="ns-btn-primary">
               <Plus className="h-4 w-4" />
               <span>Generate Payroll</span>
             </button>
@@ -187,17 +184,17 @@ export const PayrollPage = () => {
       />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Gross Earnings" value={formatCurrency(summary.totalGross)} subtext="Basic + Allowances + Bonuses" icon={Wallet} accent="navy" />
+        <StatCard label="Gross Earnings" value={formatCurrency(summary.totalGross)} subtext="Basic + Allowances + Bonuses" icon={Wallet} accent="blue" />
         <StatCard label="Total Deductions & Tax" value={formatCurrency(summary.totalDeductions)} subtext="Deductions + Tax" icon={Wallet} accent="amber" />
-        <StatCard label="Total Net Payable" value={formatCurrency(summary.totalNet)} subtext="Net = Gross - Deductions - Tax" icon={Wallet} accent="emerald" />
+        <StatCard label="Total Net Payable" value={formatCurrency(summary.totalNet)} subtext="Net = Gross − Deductions − Tax" icon={Wallet} accent="teal" />
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4">
+      <GlassPanel className="flex flex-wrap items-center gap-3 p-4">
         <select
           value={monthFilter}
           onChange={(e) => setMonthFilter(e.target.value)}
-          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
+          className="ns-select py-2"
         >
           <option value="">All Months</option>
           {MONTH_NAMES.map((m, i) => (
@@ -210,9 +207,9 @@ export const PayrollPage = () => {
           max="2100"
           value={yearFilter}
           onChange={(e) => setYearFilter(Number(e.target.value))}
-          className="w-28 rounded-lg border border-slate-200 px-3 py-2 font-mono text-sm text-slate-700"
+          className="ns-input w-28 py-2 font-mono"
         />
-      </div>
+      </GlassPanel>
 
       {error && <ErrorNotice message={error} onRetry={loadPayrolls} />}
 
@@ -222,46 +219,54 @@ export const PayrollPage = () => {
         <EmptyState
           icon={Wallet}
           title="No payroll records found"
-          description={isAdmin ? "Generate monthly salary records to begin tracking payroll." : "Your salary slips will appear here once processed by HR."}
+          description={
+            isAdmin
+              ? "Generate monthly salary records to begin tracking payroll."
+              : "Your salary slips will appear here once processed by HR."
+          }
           actionLabel={isAdmin ? "Generate Payroll" : undefined}
           onAction={openCreate}
         />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <GlassPanel className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-500">
+              <thead className="ns-table-head">
                 <tr>
-                  <th className="px-5 py-3">Period</th>
-                  {isAdmin && <th className="px-5 py-3">Employee</th>}
-                  <th className="px-5 py-3 text-right">Basic</th>
-                  <th className="px-5 py-3 text-right">Allowances / Bonus</th>
-                  <th className="px-5 py-3 text-right">Deductions / Tax</th>
-                  <th className="px-5 py-3 text-right">Net Salary</th>
-                  <th className="px-5 py-3">Status</th>
-                  <th className="px-5 py-3 text-right">Actions</th>
+                  <th className="px-5 py-3.5">Period</th>
+                  {isAdmin && <th className="px-5 py-3.5">Employee</th>}
+                  <th className="px-5 py-3.5 text-right">Basic</th>
+                  <th className="px-5 py-3.5 text-right">Allowances / Bonus</th>
+                  <th className="px-5 py-3.5 text-right">Deductions / Tax</th>
+                  <th className="px-5 py-3.5 text-right">Net Salary</th>
+                  <th className="px-5 py-3.5">Status</th>
+                  <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-white/[0.06]">
                 {payrolls.map((item) => (
-                  <tr key={item._id} className="hover:bg-slate-50">
-                    <td className="px-5 py-3.5 font-medium text-slate-800 whitespace-nowrap">
+                  <tr key={item._id} className="ns-table-row">
+                    <td className="px-5 py-3.5 font-medium text-white whitespace-nowrap">
                       {MONTH_NAMES[item.month - 1]} {item.year}
                     </td>
                     {isAdmin && (
                       <td className="px-5 py-3.5">
-                        <p className="font-medium text-slate-900">{item.employee?.user?.name || "Unknown"}</p>
-                        <p className="text-xs text-slate-500">{item.employee?.employeeId} · {item.employee?.department?.name || "Unassigned"}</p>
+                        <p className="font-medium text-white">{item.employee?.user?.name || "Unknown"}</p>
+                        <p className="text-xs text-slate-400">
+                          {item.employee?.employeeId} · {item.employee?.department?.name || "Unassigned"}
+                        </p>
                       </td>
                     )}
-                    <td className="px-5 py-3.5 text-right font-mono text-xs tabular-nums">{formatCurrency(item.basicSalary)}</td>
-                    <td className="px-5 py-3.5 text-right font-mono text-xs text-emerald-700 tabular-nums">
+                    <td className="px-5 py-3.5 text-right font-mono text-xs text-slate-200 tabular-nums">
+                      {formatCurrency(item.basicSalary)}
+                    </td>
+                    <td className="px-5 py-3.5 text-right font-mono text-xs text-emerald-300 tabular-nums">
                       +{formatCurrency((item.allowances || 0) + (item.bonuses || 0))}
                     </td>
-                    <td className="px-5 py-3.5 text-right font-mono text-xs text-red-700 tabular-nums">
+                    <td className="px-5 py-3.5 text-right font-mono text-xs text-rose-300 tabular-nums">
                       -{formatCurrency((item.deductions || 0) + (item.tax || 0))}
                     </td>
-                    <td className="px-5 py-3.5 text-right font-mono text-sm font-semibold text-slate-900 tabular-nums">
+                    <td className="px-5 py-3.5 text-right font-mono text-sm font-semibold text-teal-300 tabular-nums">
                       {formatCurrency(item.netSalary)}
                     </td>
                     <td className="px-5 py-3.5"><StatusLabel status={item.status} /></td>
@@ -270,7 +275,7 @@ export const PayrollPage = () => {
                         <button
                           type="button"
                           onClick={() => setSlipTarget(item)}
-                          className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                          className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-white/[0.08] hover:text-white"
                           title="View Salary Slip"
                         >
                           <FileText className="h-4 w-4" />
@@ -280,7 +285,7 @@ export const PayrollPage = () => {
                             <button
                               type="button"
                               onClick={() => openEdit(item)}
-                              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-blue-700"
+                              className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-white/[0.08] hover:text-blue-300"
                               title="Edit payroll"
                             >
                               <Pencil className="h-4 w-4" />
@@ -288,7 +293,7 @@ export const PayrollPage = () => {
                             <button
                               type="button"
                               onClick={() => setDeleteTarget(item)}
-                              className="rounded-lg p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-700"
+                              className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-500/15 hover:text-rose-300"
                               title="Delete payroll"
                             >
                               <Trash2 className="h-4 w-4" />
@@ -302,7 +307,7 @@ export const PayrollPage = () => {
               </tbody>
             </table>
           </div>
-        </div>
+        </GlassPanel>
       )}
 
       {/* Create / Edit Modal */}
@@ -316,12 +321,12 @@ export const PayrollPage = () => {
         <form onSubmit={handleSubmit} className="space-y-4">
           {!editing && (
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">Employee *</label>
+              <label className="ns-label">Employee *</label>
               <select
                 required
                 value={form.employee}
                 onChange={(e) => handleEmployeePick(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                className="ns-select w-full"
               >
                 <option value="">Select employee</option>
                 {employees.map((e) => (
@@ -333,12 +338,12 @@ export const PayrollPage = () => {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">Month *</label>
+              <label className="ns-label">Month *</label>
               <select
                 disabled={Boolean(editing)}
                 value={form.month}
                 onChange={(e) => setForm({ ...form, month: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm disabled:bg-slate-100"
+                className="ns-select w-full"
               >
                 {MONTH_NAMES.map((m, i) => (
                   <option key={m} value={i + 1}>{m}</option>
@@ -346,7 +351,7 @@ export const PayrollPage = () => {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">Year *</label>
+              <label className="ns-label">Year *</label>
               <input
                 type="number"
                 disabled={Boolean(editing)}
@@ -355,66 +360,66 @@ export const PayrollPage = () => {
                 required
                 value={form.year}
                 onChange={(e) => setForm({ ...form, year: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm disabled:bg-slate-100"
+                className="ns-input font-mono"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">Basic Salary *</label>
+              <label className="ns-label">Basic Salary *</label>
               <input
                 type="number"
                 min="0"
                 required
                 value={form.basicSalary}
                 onChange={(e) => setForm({ ...form, basicSalary: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
+                className="ns-input font-mono"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">Allowances</label>
+              <label className="ns-label">Allowances</label>
               <input
                 type="number"
                 min="0"
                 value={form.allowances}
                 onChange={(e) => setForm({ ...form, allowances: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
+                className="ns-input font-mono"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">Bonuses</label>
+              <label className="ns-label">Bonuses</label>
               <input
                 type="number"
                 min="0"
                 value={form.bonuses}
                 onChange={(e) => setForm({ ...form, bonuses: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
+                className="ns-input font-mono"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">Deductions</label>
+              <label className="ns-label">Deductions</label>
               <input
                 type="number"
                 min="0"
                 value={form.deductions}
                 onChange={(e) => setForm({ ...form, deductions: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
+                className="ns-input font-mono"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">Tax</label>
+              <label className="ns-label">Tax</label>
               <input
                 type="number"
                 min="0"
                 value={form.tax}
                 onChange={(e) => setForm({ ...form, tax: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
+                className="ns-input font-mono"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">Status</label>
+              <label className="ns-label">Status</label>
               <select
                 value={form.status}
                 onChange={(e) => setForm({ ...form, status: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                className="ns-select w-full"
               >
                 <option value="draft">Draft</option>
                 <option value="processed">Processed</option>
@@ -423,42 +428,42 @@ export const PayrollPage = () => {
             </div>
           </div>
 
-          <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
-            <span className="text-sm font-medium text-slate-600">Calculated Net Salary</span>
-            <span className="font-mono text-lg font-bold text-slate-900 tabular-nums">
+          <div className="ns-glass-subcard flex items-center justify-between px-4 py-3.5">
+            <span className="text-sm font-medium text-slate-300">Calculated Net Salary</span>
+            <span className="font-mono text-lg font-bold text-teal-300 tabular-nums">
               {formatCurrency(previewNet)}
             </span>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">Notes</label>
+            <label className="ns-label">Notes</label>
             <textarea
               rows={2}
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              className="ns-input"
             />
           </div>
 
           <div className="flex justify-end gap-3 pt-2">
-            <button type="button" onClick={() => setModalOpen(false)} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+            <button type="button" onClick={() => setModalOpen(false)} className="ns-btn-secondary">
               Cancel
             </button>
-            <button type="submit" disabled={saving} className="rounded-lg bg-blue-700 px-5 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-60">
+            <button type="submit" disabled={saving} className="ns-btn-primary">
               {saving ? "Saving..." : editing ? "Save Changes" : "Create Payroll"}
             </button>
           </div>
         </form>
       </Modal>
 
-      {/* Printable Salary Slip Modal */}
+      {/* Printable Salary Slip Modal (kept crisp white for professional PDF printing) */}
       {slipTarget && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"
           onClick={() => setSlipTarget(null)}
         >
           <div
-            className="salary-slip-printable w-full max-w-2xl rounded-xl border border-slate-200 bg-white p-8 shadow-xl"
+            className="salary-slip-printable w-full max-w-2xl rounded-2xl border border-slate-200 bg-white p-8 text-slate-900 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between border-b border-slate-200 pb-5">
@@ -468,7 +473,9 @@ export const PayrollPage = () => {
                   Salary Slip · {MONTH_NAMES[slipTarget.month - 1]} {slipTarget.year}
                 </p>
               </div>
-              <StatusLabel status={slipTarget.status} />
+              <span className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-semibold capitalize text-slate-800">
+                {slipTarget.status}
+              </span>
             </div>
 
             <div className="mt-5 grid grid-cols-2 gap-4 text-sm">
@@ -530,14 +537,14 @@ export const PayrollPage = () => {
               <button
                 type="button"
                 onClick={() => setSlipTarget(null)}
-                className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
               >
                 Close
               </button>
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
               >
                 <Printer className="h-4 w-4" />
                 <span>Print / Save PDF</span>

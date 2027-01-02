@@ -13,7 +13,14 @@ import {
 import { useAuth } from "../../context/AuthContext.jsx";
 import { attendanceService, dashboardService } from "../../services/hrmsService.js";
 import { exportToCSV, formatCurrency, getErrorMessage, MONTH_NAMES } from "../../utils/formatters.js";
-import { ErrorNotice, PageHeader, TableSkeleton } from "../../components/UIPrimitives.jsx";
+import {
+  DARK_TOOLTIP_STYLE,
+  ErrorNotice,
+  GlassPanel,
+  PageHeader,
+  SectionTitle,
+  TableSkeleton
+} from "../../components/UIPrimitives.jsx";
 
 export const ReportsPage = () => {
   const { user } = useAuth();
@@ -77,7 +84,7 @@ export const ReportsPage = () => {
             <select
               value={month}
               onChange={(e) => setMonth(Number(e.target.value))}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700"
+              className="ns-select py-2"
             >
               {MONTH_NAMES.map((m, i) => (
                 <option key={m} value={i + 1}>{m}</option>
@@ -89,14 +96,10 @@ export const ReportsPage = () => {
               max="2100"
               value={year}
               onChange={(e) => setYear(Number(e.target.value))}
-              className="w-24 rounded-lg border border-slate-200 bg-white px-3 py-2 font-mono text-sm text-slate-700"
+              className="ns-input w-24 py-2 font-mono"
             />
             {attendanceReport?.employees?.length > 0 && (
-              <button
-                type="button"
-                onClick={handleExportAttendance}
-                className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-800 whitespace-nowrap shrink-0"
-              >
+              <button type="button" onClick={handleExportAttendance} className="ns-btn-teal">
                 <Download className="h-4 w-4" />
                 <span>Export CSV</span>
               </button>
@@ -112,96 +115,96 @@ export const ReportsPage = () => {
       ) : (
         <>
           <div className="grid gap-6 lg:grid-cols-2">
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
-              <h2 className="mb-1 font-display text-base font-semibold text-slate-900">
-                Department Headcount Status
-              </h2>
-              <p className="mb-4 text-xs text-slate-500">Active, on-leave, and inactive employees</p>
+            <GlassPanel className="p-5 sm:p-6">
+              <SectionTitle
+                title="Department Headcount Status"
+                subtitle="Active, on-leave, and inactive employees"
+              />
               {!reports?.departmentBreakdown?.length ? (
                 <p className="py-12 text-center text-sm text-slate-400">No department data available.</p>
               ) : (
-                <div className="h-64 w-full">
+                <div className="mt-5 h-64 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={reports.departmentBreakdown}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                      <XAxis dataKey="name" tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} />
-                      <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} />
-                      <Tooltip />
-                      <Legend />
-                      <Bar dataKey="active" name="Active" stackId="a" fill="#0d9488" />
-                      <Bar dataKey="onLeave" name="On Leave" stackId="a" fill="#2563eb" />
-                      <Bar dataKey="inactive" name="Inactive" stackId="a" fill="#94a3b8" radius={[4, 4, 0, 0]} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" vertical={false} />
+                      <XAxis dataKey="name" tick={{ fontSize: 12, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+                      <Tooltip {...DARK_TOOLTIP_STYLE} />
+                      <Legend wrapperStyle={{ fontSize: "12px", color: "#cbd5e1" }} />
+                      <Bar dataKey="active" name="Active" stackId="a" fill="#2dd4bf" />
+                      <Bar dataKey="onLeave" name="On Leave" stackId="a" fill="#3b82f6" />
+                      <Bar dataKey="inactive" name="Inactive" stackId="a" fill="#64748b" radius={[6, 6, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
               )}
-            </div>
+            </GlassPanel>
 
             {isAdmin && (
-              <div className="rounded-xl border border-slate-200 bg-white p-5">
-                <h2 className="mb-1 font-display text-base font-semibold text-slate-900">
-                  Annual Payroll Trend ({year})
-                </h2>
-                <p className="mb-4 text-xs text-slate-500">Gross vs net salary disbursed per month</p>
+              <GlassPanel className="p-5 sm:p-6">
+                <SectionTitle
+                  title={`Annual Payroll Trend (${year})`}
+                  subtitle="Gross vs net salary disbursed per month"
+                />
                 {!reports?.payrollTrend?.length ? (
                   <p className="py-12 text-center text-sm text-slate-400">No payroll records for {year}.</p>
                 ) : (
-                  <div className="h-64 w-full">
+                  <div className="mt-5 h-64 w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={reports.payrollTrend}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-                        <XAxis dataKey="month" tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} />
-                        <YAxis tick={{ fontSize: 11, fill: "#64748b" }} axisLine={false} tickLine={false} />
-                        <Tooltip formatter={(val) => formatCurrency(val)} />
-                        <Legend />
-                        <Bar dataKey="totalGross" name="Gross" fill="#94a3b8" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey="totalNet" name="Net" fill="#1d4ed8" radius={[4, 4, 0, 0]} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.12)" vertical={false} />
+                        <XAxis dataKey="month" tick={{ fontSize: 12, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+                        <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
+                        <Tooltip {...DARK_TOOLTIP_STYLE} formatter={(val) => formatCurrency(val)} />
+                        <Legend wrapperStyle={{ fontSize: "12px", color: "#cbd5e1" }} />
+                        <Bar dataKey="totalGross" name="Gross" fill="#6366f1" radius={[6, 6, 0, 0]} />
+                        <Bar dataKey="totalNet" name="Net" fill="#2dd4bf" radius={[6, 6, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
                 )}
-              </div>
+              </GlassPanel>
             )}
           </div>
 
           {/* Monthly Attendance Summary Table */}
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-            <div className="border-b border-slate-100 px-5 py-4">
-              <h2 className="font-display text-base font-semibold text-slate-900">
-                Monthly Attendance Summary — {MONTH_NAMES[month - 1]} {year}
-              </h2>
+          <GlassPanel className="overflow-hidden">
+            <div className="border-b border-white/[0.07] px-5 py-4 sm:px-6">
+              <SectionTitle
+                title={`Monthly Attendance Summary — ${MONTH_NAMES[month - 1]} ${year}`}
+              />
             </div>
             {!attendanceReport?.employees?.length ? (
-              <p className="px-5 py-10 text-center text-sm text-slate-500">
+              <p className="px-5 py-12 text-center text-sm text-slate-400">
                 No attendance logs recorded for {MONTH_NAMES[month - 1]} {year}.
               </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="border-b border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-500">
+                  <thead className="ns-table-head">
                     <tr>
-                      <th className="px-5 py-3">Employee</th>
-                      <th className="px-5 py-3">Department</th>
-                      <th className="px-5 py-3 text-right">Present</th>
-                      <th className="px-5 py-3 text-right">Late</th>
-                      <th className="px-5 py-3 text-right">Half Day</th>
-                      <th className="px-5 py-3 text-right">Absent</th>
-                      <th className="px-5 py-3 text-right">Hours</th>
+                      <th className="px-5 py-3.5">Employee</th>
+                      <th className="px-5 py-3.5">Department</th>
+                      <th className="px-5 py-3.5 text-right">Present</th>
+                      <th className="px-5 py-3.5 text-right">Late</th>
+                      <th className="px-5 py-3.5 text-right">Half Day</th>
+                      <th className="px-5 py-3.5 text-right">Absent</th>
+                      <th className="px-5 py-3.5 text-right">Hours</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-white/[0.06]">
                     {attendanceReport.employees.map((row) => (
-                      <tr key={row.employeeId} className="hover:bg-slate-50">
-                        <td className="px-5 py-3">
-                          <p className="font-medium text-slate-900">{row.name}</p>
-                          <p className="font-mono text-xs text-slate-500">{row.employeeId}</p>
+                      <tr key={row.employeeId} className="ns-table-row">
+                        <td className="px-5 py-3.5">
+                          <p className="font-medium text-white">{row.name}</p>
+                          <p className="font-mono text-xs text-teal-300">{row.employeeId}</p>
                         </td>
-                        <td className="px-5 py-3 text-slate-600">{row.department}</td>
-                        <td className="px-5 py-3 text-right font-mono text-xs text-emerald-700 tabular-nums">{row.present}</td>
-                        <td className="px-5 py-3 text-right font-mono text-xs text-amber-700 tabular-nums">{row.late}</td>
-                        <td className="px-5 py-3 text-right font-mono text-xs tabular-nums">{row.halfDay}</td>
-                        <td className="px-5 py-3 text-right font-mono text-xs text-red-700 tabular-nums">{row.absent}</td>
-                        <td className="px-5 py-3 text-right font-mono text-xs font-medium text-slate-900 tabular-nums">
+                        <td className="px-5 py-3.5 text-slate-300">{row.department}</td>
+                        <td className="px-5 py-3.5 text-right font-mono text-xs text-teal-300 tabular-nums">{row.present}</td>
+                        <td className="px-5 py-3.5 text-right font-mono text-xs text-amber-300 tabular-nums">{row.late}</td>
+                        <td className="px-5 py-3.5 text-right font-mono text-xs text-slate-300 tabular-nums">{row.halfDay}</td>
+                        <td className="px-5 py-3.5 text-right font-mono text-xs text-rose-300 tabular-nums">{row.absent}</td>
+                        <td className="px-5 py-3.5 text-right font-mono text-xs font-semibold text-white tabular-nums">
                           {row.totalHours.toFixed(2)}h
                         </td>
                       </tr>
@@ -210,7 +213,7 @@ export const ReportsPage = () => {
                 </table>
               </div>
             )}
-          </div>
+          </GlassPanel>
         </>
       )}
     </div>

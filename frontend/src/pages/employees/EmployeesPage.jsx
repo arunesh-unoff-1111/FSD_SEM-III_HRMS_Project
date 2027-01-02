@@ -7,9 +7,12 @@ import {
   Trash2,
   Eye,
   Users,
-  ChevronLeft,
-  ChevronRight,
-  Download
+  Download,
+  LayoutGrid,
+  List,
+  Mail,
+  Phone,
+  Building2
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
@@ -17,18 +20,19 @@ import { departmentService, employeeService } from "../../services/hrmsService.j
 import {
   exportToCSV,
   formatDate,
-  getErrorMessage,
-  getInitials,
-  getSafeImageUrl
+  getErrorMessage
 } from "../../utils/formatters.js";
 import {
   ConfirmDialog,
   EmptyState,
   ErrorNotice,
+  GlassPanel,
   Modal,
   PageHeader,
+  PaginationBar,
   StatusLabel,
-  TableSkeleton
+  TableSkeleton,
+  UserAvatar
 } from "../../components/UIPrimitives.jsx";
 
 const EMPTY_FORM = {
@@ -56,6 +60,7 @@ export const EmployeesPage = () => {
   const [departments, setDepartments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [viewMode, setViewMode] = useState("table");
 
   const [search, setSearch] = useState("");
   const [deptFilter, setDeptFilter] = useState("");
@@ -207,21 +212,13 @@ export const EmployeesPage = () => {
         actions={
           <>
             {employees.length > 0 && (
-              <button
-                type="button"
-                onClick={handleExport}
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap shrink-0"
-              >
+              <button type="button" onClick={handleExport} className="ns-btn-teal">
                 <Download className="h-4 w-4" />
                 <span>Export CSV</span>
               </button>
             )}
             {isAdmin && (
-              <button
-                type="button"
-                onClick={openCreateModal}
-                className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 whitespace-nowrap shrink-0"
-              >
+              <button type="button" onClick={openCreateModal} className="ns-btn-primary">
                 <Plus className="h-4 w-4" />
                 <span>Add Employee</span>
               </button>
@@ -230,10 +227,10 @@ export const EmployeesPage = () => {
         }
       />
 
-      {/* Search & Filters */}
-      <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:flex-wrap sm:items-center">
-        <div className="relative flex-1 min-w-[200px]">
-          <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+      {/* Search, Filters & View Toggle */}
+      <GlassPanel className="flex flex-col gap-3 p-4 sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="relative min-w-[200px] flex-1">
+          <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             value={search}
@@ -242,7 +239,7 @@ export const EmployeesPage = () => {
               setPage(1);
             }}
             placeholder="Search by name, ID, email, or designation..."
-            className="w-full rounded-lg border border-slate-200 py-2 pr-3 pl-9 text-sm text-slate-900 focus:border-blue-600 focus:outline-none"
+            className="ns-input py-2 pl-10"
           />
         </div>
         <select
@@ -251,7 +248,7 @@ export const EmployeesPage = () => {
             setDeptFilter(e.target.value);
             setPage(1);
           }}
-          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-blue-600 focus:outline-none"
+          className="ns-select py-2"
         >
           <option value="">All Departments</option>
           {departments.map((d) => (
@@ -264,7 +261,7 @@ export const EmployeesPage = () => {
             setStatusFilter(e.target.value);
             setPage(1);
           }}
-          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-blue-600 focus:outline-none"
+          className="ns-select py-2"
         >
           <option value="">All Statuses</option>
           <option value="active">Active</option>
@@ -278,14 +275,44 @@ export const EmployeesPage = () => {
             setSortBy(field);
             setSortOrder(ord);
           }}
-          className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 focus:border-blue-600 focus:outline-none"
+          className="ns-select py-2"
         >
           <option value="createdAt:desc">Newest First</option>
           <option value="employeeId:asc">ID (A–Z)</option>
           <option value="dateOfJoining:desc">Recently Joined</option>
           <option value="designation:asc">Designation (A–Z)</option>
         </select>
-      </div>
+
+        {/* Grid / Table Toggle */}
+        <div className="flex items-center gap-1 rounded-xl border border-white/[0.08] bg-[#0a1229]/80 p-1">
+          <button
+            type="button"
+            onClick={() => setViewMode("grid")}
+            className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
+              viewMode === "grid"
+                ? "bg-gradient-to-r from-blue-500 to-indigo-500 text-white"
+                : "text-slate-400 hover:text-white"
+            }`}
+            aria-label="Card grid view"
+            title="Card grid view"
+          >
+            <LayoutGrid className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewMode("table")}
+            className={`flex h-8 w-8 items-center justify-center rounded-lg transition-colors ${
+              viewMode === "table"
+                ? "bg-gradient-to-r from-blue-500 to-indigo-500 text-white"
+                : "text-slate-400 hover:text-white"
+            }`}
+            aria-label="Table view"
+            title="Table view"
+          >
+            <List className="h-4 w-4" />
+          </button>
+        </div>
+      </GlassPanel>
 
       {error && <ErrorNotice message={error} onRetry={loadEmployees} />}
 
@@ -303,125 +330,156 @@ export const EmployeesPage = () => {
           actionLabel={isAdmin && !search && !deptFilter && !statusFilter ? "Add First Employee" : undefined}
           onAction={openCreateModal}
         />
+      ) : viewMode === "grid" ? (
+        <GlassPanel className="overflow-hidden">
+          <div className="grid gap-4 p-5 sm:grid-cols-2 xl:grid-cols-3">
+            {employees.map((emp) => (
+              <div key={emp._id} className="ns-glass-subcard flex flex-col justify-between p-5 hover:border-white/[0.15]">
+                <div>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <UserAvatar src={emp.profileImage} name={emp.user?.name} size="md" />
+                      <div className="min-w-0">
+                        <p className="truncate font-display text-sm font-semibold text-white">
+                          {emp.user?.name || "Unlinked User"}
+                        </p>
+                        <p className="truncate text-xs text-slate-400">{emp.designation}</p>
+                      </div>
+                    </div>
+                    <StatusLabel status={emp.employmentStatus} />
+                  </div>
+
+                  <div className="mt-4 space-y-2 border-t border-white/[0.06] pt-3.5 text-xs text-slate-300">
+                    <p className="flex items-center gap-2 truncate">
+                      <Building2 className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+                      <span className="truncate">{emp.department?.name || "Unassigned"}</span>
+                      <span className="ml-auto font-mono text-[11px] text-teal-300 tabular-nums">{emp.employeeId}</span>
+                    </p>
+                    <p className="flex items-center gap-2 truncate">
+                      <Mail className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+                      <span className="truncate">{emp.user?.email || "—"}</span>
+                    </p>
+                    <p className="flex items-center gap-2 truncate">
+                      <Phone className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+                      <span className="tabular-nums">{emp.phone || "—"}</span>
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-4 flex items-center justify-between border-t border-white/[0.06] pt-3">
+                  <Link
+                    to={`/employees/${emp._id}`}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-400 hover:text-sky-300 hover:underline"
+                  >
+                    <Eye className="h-3.5 w-3.5" />
+                    <span>View Profile</span>
+                  </Link>
+                  {isAdmin && (
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(emp)}
+                        className="rounded-lg p-1.5 text-slate-400 hover:bg-white/[0.08] hover:text-blue-300"
+                        title="Edit employee"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(emp)}
+                        className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-500/15 hover:text-rose-300"
+                        title="Delete employee"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+          <PaginationBar page={page} totalPages={totalPages} total={total} onPageChange={setPage} />
+        </GlassPanel>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <GlassPanel className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50/70 text-xs font-medium text-slate-500">
+              <thead className="ns-table-head">
                 <tr>
-                  <th className="px-5 py-3">Employee</th>
-                  <th className="px-5 py-3">Employee ID</th>
-                  <th className="px-5 py-3">Department</th>
-                  <th className="px-5 py-3">Designation</th>
-                  <th className="px-5 py-3">Joined</th>
-                  <th className="px-5 py-3">Status</th>
-                  <th className="px-5 py-3 text-right">Actions</th>
+                  <th className="px-5 py-3.5">Employee</th>
+                  <th className="px-5 py-3.5">Employee ID</th>
+                  <th className="px-5 py-3.5">Department</th>
+                  <th className="px-5 py-3.5">Designation</th>
+                  <th className="px-5 py-3.5">Joined</th>
+                  <th className="px-5 py-3.5">Status</th>
+                  <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
-                {employees.map((emp) => {
-                  const avatarUrl = getSafeImageUrl(emp.profileImage);
-                  return (
-                    <tr key={emp._id} className="transition-colors hover:bg-slate-50">
-                      <td className="px-5 py-3.5">
-                        <div className="flex items-center gap-3">
-                          {avatarUrl ? (
-                            <img
-                              src={avatarUrl}
-                              alt={emp.user?.name || "Employee"}
-                              referrerPolicy="no-referrer"
-                              className="h-9 w-9 rounded-full object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-900 font-display text-xs font-semibold text-white">
-                              {getInitials(emp.user?.name)}
-                            </div>
-                          )}
-                          <div className="min-w-0">
-                            <p className="truncate font-medium text-slate-900">
-                              {emp.user?.name || "Unlinked User"}
-                            </p>
-                            <p className="truncate text-xs text-slate-500">{emp.user?.email || "—"}</p>
-                          </div>
+              <tbody className="divide-y divide-white/[0.06]">
+                {employees.map((emp) => (
+                  <tr key={emp._id} className="ns-table-row">
+                    <td className="px-5 py-3.5">
+                      <div className="flex items-center gap-3">
+                        <UserAvatar src={emp.profileImage} name={emp.user?.name} size="sm" />
+                        <div className="min-w-0">
+                          <p className="truncate font-medium text-white">
+                            {emp.user?.name || "Unlinked User"}
+                          </p>
+                          <p className="truncate text-xs text-slate-400">{emp.user?.email || "—"}</p>
                         </div>
-                      </td>
-                      <td className="px-5 py-3.5 font-mono text-xs text-slate-700 tabular-nums">
-                        {emp.employeeId}
-                      </td>
-                      <td className="px-5 py-3.5 text-slate-600">
-                        {emp.department?.name || "Unassigned"}
-                      </td>
-                      <td className="px-5 py-3.5 text-slate-700">{emp.designation}</td>
-                      <td className="px-5 py-3.5 text-xs text-slate-500 tabular-nums">
-                        {formatDate(emp.dateOfJoining)}
-                      </td>
-                      <td className="px-5 py-3.5">
-                        <StatusLabel status={emp.employmentStatus} />
-                      </td>
-                      <td className="px-5 py-3.5">
-                        <div className="flex items-center justify-end gap-1">
-                          <Link
-                            to={`/employees/${emp._id}`}
-                            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
-                            title="View profile"
-                          >
-                            <Eye className="h-4 w-4" />
-                          </Link>
-                          {isAdmin && (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => openEditModal(emp)}
-                                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-blue-700"
-                                title="Edit employee"
-                              >
-                                <Pencil className="h-4 w-4" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setDeleteTarget(emp)}
-                                className="rounded-lg p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-700"
-                                title="Delete employee"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </button>
-                            </>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
+                      </div>
+                    </td>
+                    <td className="px-5 py-3.5 font-mono text-xs text-teal-300 tabular-nums">
+                      {emp.employeeId}
+                    </td>
+                    <td className="px-5 py-3.5 text-slate-300">
+                      {emp.department?.name || "Unassigned"}
+                    </td>
+                    <td className="px-5 py-3.5 text-slate-200">{emp.designation}</td>
+                    <td className="px-5 py-3.5 text-xs text-slate-400 tabular-nums whitespace-nowrap">
+                      {formatDate(emp.dateOfJoining)}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <StatusLabel status={emp.employmentStatus} />
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <div className="flex items-center justify-end gap-1">
+                        <Link
+                          to={`/employees/${emp._id}`}
+                          className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-white/[0.08] hover:text-white"
+                          title="View profile"
+                        >
+                          <Eye className="h-4 w-4" />
+                        </Link>
+                        {isAdmin && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(emp)}
+                              className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-white/[0.08] hover:text-blue-300"
+                              title="Edit employee"
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDeleteTarget(emp)}
+                              className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-500/15 hover:text-rose-300"
+                              title="Delete employee"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
-
-          {totalPages > 1 && (
-            <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3 text-sm text-slate-600">
-              <span className="tabular-nums">
-                Page {page} of {totalPages} · {total} total
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => p - 1)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium hover:bg-slate-50 disabled:opacity-40"
-                >
-                  <ChevronLeft className="h-3.5 w-3.5" /> Prev
-                </button>
-                <button
-                  type="button"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => p + 1)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium hover:bg-slate-50 disabled:opacity-40"
-                >
-                  Next <ChevronRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
+          <PaginationBar page={page} totalPages={totalPages} total={total} onPageChange={setPage} />
+        </GlassPanel>
       )}
 
       {/* Add / Edit Modal */}
@@ -429,63 +487,65 @@ export const EmployeesPage = () => {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         title={editing ? "Edit Employee" : "Add New Employee"}
-        subtitle={editing ? "Update employee details and role assignment." : "Creates both the login account and linked employee record."}
+        subtitle={
+          editing
+            ? "Update employee details and role assignment."
+            : "Creates both the login account and linked employee record."
+        }
         maxWidth="max-w-2xl"
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">Full Name *</label>
+              <label className="ns-label">Full Name *</label>
               <input
                 type="text"
                 required
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+                className="ns-input"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">Email *</label>
+              <label className="ns-label">Email *</label>
               <input
                 type="email"
                 required
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+                className="ns-input"
               />
             </div>
             {!editing && (
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
-                  Temporary Password *
-                </label>
+                <label className="ns-label">Temporary Password *</label>
                 <input
                   type="password"
                   required
                   minLength={6}
                   value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+                  className="ns-input"
                 />
               </div>
             )}
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">Employee ID *</label>
+              <label className="ns-label">Employee ID *</label>
               <input
                 type="text"
                 required
                 placeholder="EMP101"
                 value={form.employeeId}
                 onChange={(e) => setForm({ ...form, employeeId: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm uppercase focus:border-blue-600 focus:outline-none"
+                className="ns-input font-mono uppercase"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">Department</label>
+              <label className="ns-label">Department</label>
               <select
                 value={form.department}
                 onChange={(e) => setForm({ ...form, department: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+                className="ns-select w-full"
               >
                 <option value="">Unassigned</option>
                 {departments.map((d) => (
@@ -494,53 +554,53 @@ export const EmployeesPage = () => {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">Designation *</label>
+              <label className="ns-label">Designation *</label>
               <input
                 type="text"
                 required
                 placeholder="Software Engineer"
                 value={form.designation}
                 onChange={(e) => setForm({ ...form, designation: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+                className="ns-input"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">Phone *</label>
+              <label className="ns-label">Phone *</label>
               <input
                 type="tel"
                 required
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+                className="ns-input"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">Date of Joining *</label>
+              <label className="ns-label">Date of Joining *</label>
               <input
                 type="date"
                 required
                 value={form.dateOfJoining}
                 onChange={(e) => setForm({ ...form, dateOfJoining: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+                className="ns-input"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">Account Role</label>
+              <label className="ns-label">Account Role</label>
               <select
                 value={form.role}
                 onChange={(e) => setForm({ ...form, role: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+                className="ns-select w-full"
               >
                 <option value="employee">Employee</option>
                 <option value="manager">Manager</option>
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">Status</label>
+              <label className="ns-label">Status</label>
               <select
                 value={form.employmentStatus}
                 onChange={(e) => setForm({ ...form, employmentStatus: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+                className="ns-select w-full"
               >
                 <option value="active">Active</option>
                 <option value="on-leave">On Leave</option>
@@ -548,52 +608,40 @@ export const EmployeesPage = () => {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
-                Base Monthly Salary (optional)
-              </label>
+              <label className="ns-label">Base Monthly Salary (optional)</label>
               <input
                 type="number"
                 min="0"
                 value={form.baseSalary}
                 onChange={(e) => setForm({ ...form, baseSalary: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm focus:border-blue-600 focus:outline-none"
+                className="ns-input font-mono"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
-                Profile Image URL (optional)
-              </label>
+              <label className="ns-label">Profile Image URL (optional)</label>
               <input
                 type="url"
                 placeholder="https://..."
                 value={form.profileImage}
                 onChange={(e) => setForm({ ...form, profileImage: e.target.value })}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+                className="ns-input"
               />
             </div>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">Address</label>
+            <label className="ns-label">Address</label>
             <textarea
               rows={2}
               value={form.address}
               onChange={(e) => setForm({ ...form, address: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+              className="ns-input"
             />
           </div>
-          <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
-            <button
-              type="button"
-              onClick={() => setModalOpen(false)}
-              className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
+          <div className="flex justify-end gap-3 border-t border-white/[0.08] pt-4">
+            <button type="button" onClick={() => setModalOpen(false)} className="ns-btn-secondary">
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="rounded-lg bg-blue-700 px-5 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-60"
-            >
+            <button type="submit" disabled={saving} className="ns-btn-primary">
               {saving ? "Saving..." : editing ? "Save Changes" : "Create Employee"}
             </button>
           </div>

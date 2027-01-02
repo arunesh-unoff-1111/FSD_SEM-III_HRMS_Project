@@ -8,8 +8,11 @@ export const ProtectedRoute = ({ allowedRoles, children }) => {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-slate-300 border-t-blue-700" />
+      <div className="ns-ambient-bg flex min-h-screen flex-col items-center justify-center gap-3 text-slate-300">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-violet-600 font-display text-sm font-bold text-white shadow-[0_8px_24px_rgba(59,130,246,0.35)]">
+          NH
+        </div>
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-white/15 border-t-blue-400" />
       </div>
     );
   }
